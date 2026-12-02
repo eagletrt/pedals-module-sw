@@ -1,6 +1,7 @@
 #include "throttle-api.h"
 #include "can-primary-api.h"
 #include "can-communications-api.h"
+#include "brake-api.h"
 #include "logger-api.h"
 #include "logger.h"
 
@@ -167,17 +168,48 @@ void throttle_api_send_status_task(uint8_t task_id) {
         .id = CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSTHROTTLE,
         .length = can_primary_byte_size_pedalsthrottle,
     };
-    union CanPrimaryMessages status_msg = {
+    union CanPrimaryMessage status_msg = {
         .pedalsthrottle.apps1 = throttle_handler.apps_travel_percentages[THROTTLE_ID_APPS_1],
         .pedalsthrottle.apps2 = throttle_handler.apps_travel_percentages[THROTTLE_ID_APPS_2],
         .pedalsthrottle.apps3 = throttle_handler.apps_travel_percentages[THROTTLE_ID_APPS_3],
         .pedalsthrottle.travel = throttle_handler.travel_percentage,
-        .pedalsthrottle.plausibility = throttle_handler.status,
+        .pedalsthrottle.plausibility = (enum CanPrimaryThrottlePlausibility)throttle_handler.status,
     };
 
     EAGLETRT_API_UNUSED(
         can_primary_api_serialize_from_id(CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSTHROTTLE,
                                           &status_msg,
+                                          frame.data));
+    can_communications_api_add_to_tx_buffer(&frame);
+}
+
+void throttle_api_set_apps_voltages(float apps1, float apps2, float apps3) {
+    throttle_handler.apps_voltages[THROTTLE_ID_APPS_1] = apps1;
+    throttle_handler.apps_voltages[THROTTLE_ID_APPS_2] = apps2;
+    throttle_handler.apps_voltages[THROTTLE_ID_APPS_3] = apps3;
+}
+
+void throttle_api_send_voltages_task(uint8_t task_id) {
+    EAGLETRT_API_UNUSED(task_id);
+
+    struct CanCommunicationFrame frame = {
+        .id = CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSTHROTTLEVOLTAGES,
+        .length = can_primary_byte_size_pedalsthrottlevoltages,
+    };
+    // only one front and one rear pressure sensor: mirror them on left/right, like PedalsBrake
+    union CanPrimaryMessage voltages_msg = {
+        .pedalsthrottlevoltages.apps1 = throttle_handler.apps_voltages[THROTTLE_ID_APPS_1],
+        .pedalsthrottlevoltages.apps2 = throttle_handler.apps_voltages[THROTTLE_ID_APPS_2],
+        .pedalsthrottlevoltages.apps3 = throttle_handler.apps_voltages[THROTTLE_ID_APPS_3],
+        .pedalsthrottlevoltages.pressure_fl = brake_api_get_front_pressure_voltage(),
+        .pedalsthrottlevoltages.pressure_fr = brake_api_get_front_pressure_voltage(),
+        .pedalsthrottlevoltages.pressure_rl = brake_api_get_rear_pressure_voltage(),
+        .pedalsthrottlevoltages.pressure_rr = brake_api_get_rear_pressure_voltage(),
+    };
+
+    EAGLETRT_API_UNUSED(
+        can_primary_api_serialize_from_id(CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSTHROTTLEVOLTAGES,
+                                          &voltages_msg,
                                           frame.data));
     can_communications_api_add_to_tx_buffer(&frame);
 }

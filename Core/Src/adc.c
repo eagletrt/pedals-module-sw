@@ -297,6 +297,10 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc) {
 }
 
 void adc_update_apps(void) {
+    throttle_api_set_apps_voltages(
+        adc_voltages[ADC_READING_APPS_1],
+        adc_voltages[ADC_READING_APPS_2],
+        adc_voltages[ADC_READING_APPS_3]);
     throttle_api_update_pedal_values(
         ADC_CONV_APPS1_NORMALIZE(adc_voltages[ADC_READING_APPS_1]),
         ADC_CONV_APPS2_NORMALIZE(adc_voltages[ADC_READING_APPS_2]),
@@ -304,6 +308,9 @@ void adc_update_apps(void) {
 }
 
 void adc_update_brake(void) {
+    brake_api_set_pressure_voltages(
+        adc_voltages[ADC_READING_BSPS_FRONT],
+        adc_voltages[ADC_READING_BSPS_REAR]);
     brake_api_set_front_pressure(
         eagletrt_api_mapf(
             adc_voltages[ADC_READING_BSPS_FRONT], 0.5, 4.5, 0.0, 100.0));

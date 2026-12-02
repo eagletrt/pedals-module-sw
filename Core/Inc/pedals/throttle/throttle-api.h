@@ -63,4 +63,10 @@ void throttle_api_implausibility_timeout_trigger(void);
  */
 void throttle_api_send_status_task(uint8_t task_id);
 
+/*! \brief Store the raw APPS sensor voltages [V] */
+void throttle_api_set_apps_voltages(float apps1, float apps2, float apps3);
+
+/*! \brief Send raw APPS and brake pressure sensor voltages (PedalsThrottleVoltages) on CAN */
+void throttle_api_send_voltages_task(uint8_t task_id);
+
 #endif //THROTTLE_API_H

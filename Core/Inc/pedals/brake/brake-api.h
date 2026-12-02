@@ -2,6 +2,7 @@
 #define BRAKE_API_H
 
 #include "brake.h"
+#include <stdint.h>
 
 /*! \brief */
 enum BrakeReturnCode brake_api_init(brake_update_hook_callback update_hook);
@@ -13,7 +14,6 @@ enum BrakeReturnCode brake_api_init(brake_update_hook_callback update_hook);
  *
  * \details This function will enforce the restriction in values of the 'percentage' parameter, if not in range [0,1] the saved value will be -1
  */
-#include <stdint.h>
 void brake_api_set_pedal_travel_percentage(float percentage);
 
 /*!
@@ -33,6 +33,15 @@ void brake_api_set_front_pressure(float pressure);
  * \details This function cannot check if the value is out of range, always check parameter value before calling the function
  */
 void brake_api_set_rear_pressure(float pressure);
+
+/*! \brief Store the raw front/rear brake pressure sensor voltages [V] */
+void brake_api_set_pressure_voltages(float front, float rear);
+
+/*! \brief Last front brake pressure sensor voltage [V] */
+float brake_api_get_front_pressure_voltage(void);
+
+/*! \brief Last rear brake pressure sensor voltage [V] */
+float brake_api_get_rear_pressure_voltage(void);
 
 /*!
  * \brief Returns value of the last read brake pedal travel percentage

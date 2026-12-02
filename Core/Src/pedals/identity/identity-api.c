@@ -14,7 +14,7 @@ void identity_api_send_pedals_version_task(uint8_t task_id) {
         .id = CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSVERSION,
         .length = can_primary_byte_size_pedalsversion,
     };
-    union CanPrimaryMessages status_msg = {
+    union CanPrimaryMessage status_msg = {
         .pedalsversion.major = major_version,
         .pedalsversion.minor = minor_version,
         .pedalsversion.patch = patch_version,
@@ -38,9 +38,9 @@ void identity_api_send_pedals_version_info_task(uint8_t task_id) {
         .id = CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSVERSIONINFO,
         .length = can_primary_byte_size_pedalsversioninfo,
     };
-    union CanPrimaryMessages status_msg = {
-        .pedalsversioninfo.buildtime = tmp_buildtime,
-        .pedalsversioninfo.commithash = tmp_commithash,
+    union CanPrimaryMessage status_msg = {
+        .pedalsversioninfo.build_time = tmp_buildtime,
+        .pedalsversioninfo.commit_hash = tmp_commithash,
         .pedalsversioninfo.dirty = (uint8_t)tmp_dirty,
     };
 
@@ -59,25 +59,25 @@ void identity_api_send_pedals_fsm_task(uint8_t task_id) {
         .length = can_primary_byte_size_pedalsfsm
     };
 
-    enum CanPrimaryPedalsfsmStatus can_pedals_fsm_status;
+    enum CanPrimaryPedalsStatus can_pedals_fsm_status;
     switch (pedals_fsm_api_get_state()) {
         case FSM_STATE_INIT: {
-            can_pedals_fsm_status = CAN_PRIMARY_PEDALSFSM_STATUS_INIT;
+            can_pedals_fsm_status = CAN_PRIMARY_PEDALS_STATUS_INIT;
             break;
         }
         case FSM_STATE_IDLE: {
-            can_pedals_fsm_status = CAN_PRIMARY_PEDALSFSM_STATUS_IDLE;
+            can_pedals_fsm_status = CAN_PRIMARY_PEDALS_STATUS_IDLE;
             break;
         }
         case FSM_STATE_FLASH: {
-            can_pedals_fsm_status = CAN_PRIMARY_PEDALSFSM_STATUS_FLASH;
+            can_pedals_fsm_status = CAN_PRIMARY_PEDALS_STATUS_FLASH;
             break;
         }
         case FSM_STATE_ERROR:
         default:
-            can_pedals_fsm_status = CAN_PRIMARY_PEDALSFSM_STATUS_ERROR;
+            can_pedals_fsm_status = CAN_PRIMARY_PEDALS_STATUS_FATAL;
     }
-    union CanPrimaryMessages status_msg = {
+    union CanPrimaryMessage status_msg = {
         .pedalsfsm.status = can_pedals_fsm_status,
     };
 
@@ -97,7 +97,7 @@ void identity_api_send_libcan_version_task(uint8_t task_id) {
         .id = CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSLIBCANVERSION,
         .length = can_primary_byte_size_pedalslibcanversion,
     };
-    union CanPrimaryMessages status_msg = {
+    union CanPrimaryMessage status_msg = {
         .pedalslibcanversion.major = can_version_major,
         .pedalslibcanversion.minor = can_version_minor,
         .pedalslibcanversion.patch = can_version_patch,
@@ -120,9 +120,9 @@ void identity_api_send_libcan_version_info_task(uint8_t task_id) {
         .id = CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSLIBCANVERSIONINFO,
         .length = can_primary_byte_size_pedalslibcanversioninfo,
     };
-    union CanPrimaryMessages status_msg = {
-        .pedalslibcanversioninfo.generationtime = can_generation_time,
-        .pedalslibcanversioninfo.commithash = tmp_commithash,
+    union CanPrimaryMessage status_msg = {
+        .pedalslibcanversioninfo.generation_time = can_generation_time,
+        .pedalslibcanversioninfo.commit_hash = tmp_commithash,
         .pedalslibcanversioninfo.dirty = (uint8_t)tmp_dirty,
     };
 

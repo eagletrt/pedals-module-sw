@@ -35,6 +35,19 @@ void brake_api_set_rear_pressure(float pressure) {
     brake_handler.rear_pressure = pressure;
 }
 
+void brake_api_set_pressure_voltages(float front, float rear) {
+    brake_handler.front_pressure_voltage = front;
+    brake_handler.rear_pressure_voltage = rear;
+}
+
+float brake_api_get_front_pressure_voltage(void) {
+    return brake_handler.front_pressure_voltage;
+}
+
+float brake_api_get_rear_pressure_voltage(void) {
+    return brake_handler.rear_pressure_voltage;
+}
+
 float brake_api_get_pedal_travel_percentage(void) {
     return brake_handler.pedal_travel;
 }
@@ -60,13 +73,13 @@ void brake_api_send_status_task(uint8_t task_id) {
         .id = CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSBRAKE,
         .length = can_primary_byte_size_pedalsbrake
     };
-    union CanPrimaryMessages data = {
-        .pedalsbrake.pressurefl = brake_handler.front_pressure,
-        .pedalsbrake.pressurefr = brake_handler.front_pressure,
-        .pedalsbrake.pressurerl = brake_handler.rear_pressure,
-        .pedalsbrake.pressurerr = brake_handler.rear_pressure,
+    union CanPrimaryMessage data = {
+        .pedalsbrake.pressure_fl = brake_handler.front_pressure,
+        .pedalsbrake.pressure_fr = brake_handler.front_pressure,
+        .pedalsbrake.pressure_rl = brake_handler.rear_pressure,
+        .pedalsbrake.pressure_rr = brake_handler.rear_pressure,
         .pedalsbrake.travel = brake_handler.pedal_travel,
-        .pedalsbrake.botsvoltage = bots_api_get_voltage(),
+        .pedalsbrake.bots_voltage = bots_api_get_voltage(),
     };
 
     EAGLETRT_API_UNUSED(

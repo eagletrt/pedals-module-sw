@@ -2,7 +2,7 @@
 #include "can-communications-router-api.h"
 #include "bootloader-api.h"
 
-EAGLETRT_STATIC void prv_dispatch_rx(uint32_t frame_id, union CanPrimaryMessages message) {
+EAGLETRT_STATIC void prv_dispatch_rx(uint32_t frame_id, union CanPrimaryMessage message) {
     EAGLETRT_API_UNUSED(message);
 
     switch (frame_id) {
@@ -30,7 +30,7 @@ enum CanCommunicationReturnCode can_communications_router_api_receive_primary(co
         return CAN_COMMUNICATION_RC_INVALID_NETWORK;
     }
 
-    union CanPrimaryMessages message = { 0 };
+    union CanPrimaryMessage message = { 0 };
     if (can_primary_api_deserialize_from_id(frame->id, (uint8_t *)frame->data, &message) != 0) {
         return CAN_COMMUNICATION_RC_ERROR;
     }

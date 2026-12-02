@@ -1,6 +1,7 @@
 #include "scheduler-api.h"
 
 #include "bots.h"
+#include "bots-api.h"
 #include "can-primary.h"
 #include "eagletrt.h"
 #include "identity-api.h"
@@ -38,7 +39,7 @@ EAGLETRT_STATIC TaskList tasks = {
     {
      .task_id = SCHEDULER_TASK_IDENTITY_SEND_PEDALS_VERSION_INFO,
      .state = TASKS_STATE_DISABLED,
-     .function = identity_api_send_pedals_version_task,
+     .function = identity_api_send_pedals_version_info_task,
      .start = 0U,
      .interval = can_primary_cycle_time_pedalsversioninfo,
      .repeats = 0,
@@ -85,6 +86,14 @@ EAGLETRT_STATIC TaskList tasks = {
      .interval = can_primary_cycle_time_pedalsthrottle,
      .repeats = 0,
      },
+    {
+     .task_id = SCHEDULER_TASK_THROTTLE_SEND_VOLTAGES,
+     .state = TASKS_STATE_DISABLED,
+     .function = throttle_api_send_voltages_task,
+     .start = 0U,
+     .interval = can_primary_cycle_time_pedalsthrottlevoltages,
+     .repeats = 0,
+     },
 
     // BRAKE
     {
@@ -108,7 +117,7 @@ EAGLETRT_STATIC TaskList tasks = {
     {
      .task_id = SCHEDULER_TASK_BOTS_ROUTINE,
      .state = TASKS_STATE_DISABLED,
-     .function = brake_api_routine_task,
+     .function = bots_api_routine_task,
      .start = 0U,
      .interval = bots_routine_cycle,
      .repeats = 0,
