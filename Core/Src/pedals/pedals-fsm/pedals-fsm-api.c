@@ -17,6 +17,65 @@
 /*! \brief Private Module FSMHandler */
 EAGLETRT_STATIC struct FSMHandler pedals_fsm_handler;
 
+EAGLETRT_STATIC enum SchedulerTaskName idle_tasks[] = {
+    SCHEDULER_TASK_PEDALS_FSM_RUN,
+    SCHEDULER_TASK_IDENTITY_SEND_PEDALS_VERSION,
+    SCHEDULER_TASK_IDENTITY_SEND_PEDALS_VERSION_INFO,
+    SCHEDULER_TASK_IDENTITY_SEND_PEDALS_FSM,
+    SCHEDULER_TASK_IDENTITY_SEND_LIBCAN_VERSION,
+    SCHEDULER_TASK_IDENTITY_SEND_LIBCAN_VERSION_INFO,
+    SCHEDULER_TASK_THROTTLE_ROUTINE,
+    SCHEDULER_TASK_THROTTLE_SEND_STATUS,
+    SCHEDULER_TASK_THROTTLE_SEND_VOLTAGES,
+    SCHEDULER_TASK_BRAKE_ROUTINE,
+    SCHEDULER_TASK_BRAKE_SEND_STATUS,
+    SCHEDULER_TASK_BOTS_ROUTINE,
+};
+
+EAGLETRT_STATIC enum SchedulerTaskName flash_tasks[] = {
+    SCHEDULER_TASK_PEDALS_FSM_RUN,
+    SCHEDULER_TASK_IDENTITY_SEND_PEDALS_FSM,
+};
+
+EAGLETRT_STATIC enum SchedulerTaskName error_tasks[] = {
+    SCHEDULER_TASK_PEDALS_FSM_RUN,
+    SCHEDULER_TASK_IDENTITY_SEND_PEDALS_FSM,
+};
+
+/*!
+ * \defgroup FSMTaskHelpers
+ * \{
+ */
+
+/*! \brief enable all tasks */
+EAGLETRT_STATIC void prv_fsm_enable_tasks(void) {
+    for (enum SchedulerTaskName task_id = 0; task_id < SCHEDULER_TASKS_COUNT; task_id++) {
+        scheduler_api_enable_task(task_id);
+    }
+}
+
+/*!
+ * \brief FSM bulk enable of specified `tasks`
+ *
+ * \param tasks List of tasks to be enabled
+ * \param task_count Lenght of the task list
+ */
+EAGLETRT_STATIC void prv_fsm_tasks_set(enum SchedulerTaskName *tasks, size_t task_count) {
+    if (task_count == 0 || tasks == nullptr) {
+        return;
+    }
+
+    for (enum SchedulerTaskName task_id = 0; task_id < SCHEDULER_TASKS_COUNT; task_id++) {
+        scheduler_api_pause_task(task_id);
+    }
+
+    for (size_t i = 0; i < task_count; i++) {
+        scheduler_api_enable_task(tasks[i]);
+    }
+}
+
+/*! \} */
+
 /*!
  * \defgroup FSMRoutines
  * \{
@@ -62,38 +121,6 @@ EAGLETRT_STATIC void prv_fsm_routine_error(void *data) {
 /*! \} */
 
 /*!
- * \defgroup FSMTaskHelpers
- * \{
- */
-
-/*! \brief enable all tasks */
-EAGLETRT_STATIC void prv_fsm_enable_tasks(void) {
-    for (enum SchedulerTaskName task_id = 0; task_id < SCHEDULER_TASKS_COUNT; task_id++) {
-        scheduler_api_enable_task(task_id);
-    }
-}
-
-/*! \brief disable noisy tasks */
-EAGLETRT_STATIC void prv_fsm_disable_noisy_tasks(void) {
-    bool is_task_noisy[SCHEDULER_TASKS_COUNT];
-    for (enum SchedulerTaskName task_id = 0; task_id < SCHEDULER_TASKS_COUNT; task_id++) {
-        is_task_noisy[task_id] = true;
-    }
-    is_task_noisy[SCHEDULER_TASK_PEDALS_FSM_RUN] = false;
-    is_task_noisy[SCHEDULER_TASK_IDENTITY_SEND_PEDALS_FSM] = false;
-
-    for (enum SchedulerTaskName task_id = 0;
-         task_id < SCHEDULER_TASKS_COUNT;
-         task_id++) {
-        if (is_task_noisy[task_id]) {
-            scheduler_api_disable_task(task_id);
-        }
-    }
-}
-
-/*! \} */
-
-/*!
  * \defgroup FSMTransitions
  * \{
  */
@@ -107,21 +134,21 @@ EAGLETRT_STATIC void prv_fsm_init_to_idle(void *data) {
 /*! \brief FSM transition callback from idle to flash */
 EAGLETRT_STATIC void prv_fsm_idle_to_flash(void *data) {
     EAGLETRT_API_UNUSED(data);
-    prv_fsm_disable_noisy_tasks();
+    prv_fsm_tasks_set(flash_tasks, (sizeof(flash_tasks) / sizeof(flash_tasks[0])));
     bootloader_api_watchdog_restart();
 }
 
 /*! \brief FSM transition callback from flash to idle */
 EAGLETRT_STATIC void prv_fsm_flash_to_idle(void *data) {
     EAGLETRT_API_UNUSED(data);
-    prv_fsm_enable_tasks();
+    prv_fsm_tasks_set(idle_tasks, (sizeof(idle_tasks) / sizeof(idle_tasks[0])));
     bootloader_api_set_flashing(false);
 }
 
 /*! \brief FSM transition callback from any state to error */
 EAGLETRT_STATIC void prv_fsm_to_error(void *data) {
     EAGLETRT_API_UNUSED(data);
-    prv_fsm_disable_noisy_tasks();
+    prv_fsm_tasks_set(error_tasks, (sizeof(error_tasks) / sizeof(error_tasks[0])));
 }
 
 /*! \} */
