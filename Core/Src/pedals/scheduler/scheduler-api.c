@@ -32,7 +32,7 @@ EAGLETRT_STATIC TaskList tasks = {
     {
      .task_id = SCHEDULER_TASK_CAN_COMMUNICATION_PROCESS_TX,
      .state = TASKS_STATE_DISABLED,
-     .function = can_communiations_api_process_tx_task,
+     .function = can_communications_api_process_tx_task,
      .start = 0U,
      .interval = can_communiations_api_process_tx_routine_cycle,
      .repeats = 0,
@@ -40,7 +40,7 @@ EAGLETRT_STATIC TaskList tasks = {
     {
      .task_id = SCHEDULER_TASK_CAN_COMMUNICATION_PROCESS_RX,
      .state = TASKS_STATE_DISABLED,
-     .function = can_communiations_api_process_rx_task,
+     .function = can_communications_api_process_rx_task,
      .start = 0U,
      .interval = can_communiations_api_process_rx_routine_cycle,
      .repeats = 0,

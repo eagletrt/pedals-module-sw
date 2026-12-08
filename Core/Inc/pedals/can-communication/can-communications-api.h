@@ -110,8 +110,8 @@ enum CanCommunicationReturnCode can_communications_api_process_tx(void);
 enum CanCommunicationReturnCode can_communications_api_process_rx(void);
 
 /*! \brief Task that drain the entire TX queue, sending each frame via the user callback. */
-void can_communiations_api_process_tx_task(uint8_t task_id);
+void can_communications_api_process_tx_task(uint8_t task_id);
 /*! \brief Task that drain the entire RX queue, sending each frame via the user callback. */
-void can_communiations_api_process_rx_task(uint8_t task_id);
+void can_communications_api_process_rx_task(uint8_t task_id);
 
 #endif // CAN_COMMUNICATIONS_API_H

@@ -15,6 +15,7 @@
 
 #include "can-communications-api.h"
 #include "arena-allocator-api.h"
+#include "eagletrt-api.h"
 #include "pal-api.h"
 #include "eagletrt.h"
 
@@ -194,4 +195,16 @@ enum CanCommunicationReturnCode can_communications_api_process_rx() {
         }
     }
     return result;
+}
+
+void can_communications_api_process_tx_task(uint8_t task_id) {
+    EAGLETRT_API_UNUSED(task_id);
+
+    can_communications_api_process_tx();
+}
+
+void can_communications_api_process_rx_task(uint8_t task_id) {
+    EAGLETRT_API_UNUSED(task_id);
+
+    can_communications_api_process_rx();
 }
