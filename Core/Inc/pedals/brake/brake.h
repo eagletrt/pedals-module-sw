@@ -3,14 +3,17 @@
 
 #include <stdint.h>
 
+/*! \brief brake routine task cycle duration in milliseconds */
 constexpr uint16_t brake_routine_cycle = 3U;
 
+/*! \brief brake update callback typedef */
 typedef void (*brake_update_hook_callback)(void);
 
+/*! \brief return codes for the module functions */
 enum BrakeReturnCode {
-    BRAKE_RC_OK,
-    BRAKE_RC_NULL_POINTER,
-    BRAKE_RC_ERROR,
+    BRAKE_RC_OK,           /*!< Function executed succesfully */
+    BRAKE_RC_NULL_POINTER, /*!< An argument was a null pointer */
+    BRAKE_RC_ERROR,        /*!< Function executed with an error */
 };
 
 /*!

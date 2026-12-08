@@ -4,7 +4,15 @@
 #include "brake.h"
 #include <stdint.h>
 
-/*! \brief */
+/*!
+ * \brief Function to initialize the external callback of the module
+ *
+ * \param update_hook Callback that updates the status of the module
+ *
+ * \retval BRAKE_RC_OK Executed succesfully
+ * \retval BRAKE_RC_NULLPOINTER `update_hook` was a null pointer
+ * \retval BRAKE_RC_ERROR An error was encountered
+ */
 enum BrakeReturnCode brake_api_init(brake_update_hook_callback update_hook);
 
 /*!
@@ -64,14 +72,11 @@ float brake_api_get_front_pressure();
  */
 float brake_api_get_rear_pressure();
 
-/*! \brief */
+/*! \brief Updates the brake status */
 void brake_api_routine_task(uint8_t task_id);
 
 /*!
  * \brief Send brake status (travel percentage, front and rear brake pressure) to CAN at a certain rate
- *
- * \param tick current tick, used to check if it waited enough time before sending
- * \return enum BrakeReturnCode if it was able to send the message or not
  */
 void brake_api_send_status_task(uint8_t task_id);
 

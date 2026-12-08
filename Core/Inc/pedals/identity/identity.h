@@ -3,10 +3,7 @@
 
 #include <stdint.h>
 
-/*!
- * \brief Operation status for the module's functions
- * 
- */
+/*! \brief Operation status for the module's functions */
 enum IdentityReturnCode {
     IDENTITY_RC_OK,   /*!< No error was found*/
     IDENTITY_RC_ERROR /*!< Message could not be sent*/

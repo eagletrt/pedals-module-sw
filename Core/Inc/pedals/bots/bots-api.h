@@ -30,7 +30,7 @@ float bots_api_get_voltage(void);
  */
 bool bots_api_is_triggered(void);
 
-/*! \brief */
+/*! \brief Updates the bots status */
 void bots_api_routine_task(uint8_t task_id);
 
 #endif //BOTS_API_H

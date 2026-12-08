@@ -8,13 +8,13 @@
 
 #define THROTTLE_ERROR_VALUE (-1.0F)
 
+/*! \brief throttle routine task cycle duration in milliseconds */
 constexpr uint16_t throttle_routine_cycle = 3U;
 
+/*! \brief throttle update callback typedef */
 typedef void (*throttle_update_hook_callback)(void);
 
-/*!
- * \brief Represents throttle internal status regarding implausibility, different from return code
- */
+/*! \brief Represents throttle internal status regarding implausibility, different from return code */
 enum ThrottleStatus {
     THROTTLE_STATUS_OK,                         /*!< Operations as normal*/
     THROTTLE_STATUS_IMPLAUSIBILITY_RECOVERABLE, /*!< Implausbility detected but it lasted less than 100ms, can be reverted to OK*/
@@ -22,10 +22,7 @@ enum ThrottleStatus {
     THROTTLE_STATUS_CALLBACK_ERROR              /*!< Calls to the timer failed, you can't ensure you aren't implausible*/
 };
 
-/*!
- * \brief return code for throttle operations, different from throttle status
- *
- */
+/*! \brief return code for throttle operations, different from throttle status */
 enum ThrottleReturnCode {
     THROTTLE_RC_OK,               /*!< No new error to signal*/
     THROTTLE_RC_CALLBACK_FAILURE, /*!< Call to external functions failed*/
@@ -33,10 +30,7 @@ enum ThrottleReturnCode {
     THROTTLE_RC_ERROR,            /*!< Generic error */
 };
 
-/*!
- * \brief identifier for throttle apps's
- *
- */
+/*! \brief identifier for throttle apps's */
 enum ThrottleId {
     THROTTLE_ID_APPS_1, /*!< First apps*/
     THROTTLE_ID_APPS_2, /*!< Second apps*/
@@ -48,13 +42,11 @@ enum ThrottleId {
  * \brief Callback type to access timer (external) functions
  *
  * \return enum ThrottleReturnCode to check if the call was successful
- *
  */
 typedef enum ThrottleReturnCode (*throttle_timer_callback)(void);
 
 /*!
  * \brief Structure to handle the status of the throttle
- *
  */
 struct ThrottleHandler {
     float travel_percentage;                          /*!< Last valid value of the throttle, used when it can't reliably read the sensors*/

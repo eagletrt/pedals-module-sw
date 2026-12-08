@@ -8,6 +8,8 @@
  *
  * \param start_timer pointer to function that will start the timer to check for implausibility
  * \param stop_timer pointer to function that will reset the implausibility timer
+ * \param updated_hook Callback that updates the status of the module
+ *
  * \return enum ThrottleReturnCode status of the operation
  */
 enum ThrottleReturnCode throttle_api_init(
@@ -26,8 +28,6 @@ void throttle_api_update_pedal_values(float apps1, float apps2, float apps3);
 
 /*!
  * \brief Updates the combined throttle pedal travel percentage and its status as a consequence
- *
- * \param task_id
  */
 void throttle_api_routine_task(uint8_t task_id);
 
@@ -58,8 +58,6 @@ void throttle_api_implausibility_timeout_trigger(void);
 
 /*!
  * \brief Sends throttle status to CAN at a certain rate
- *
- * \param task_id
  */
 void throttle_api_send_status_task(uint8_t task_id);
 

@@ -3,26 +3,26 @@
 
 #include <stdint.h>
 
-/*! \brief */
+/*! \brief bots routine task cycle duration in milliseconds */
 constexpr uint16_t bots_routine_cycle = 5U;
 
-/*! \brief */
+/*! \brief bots threshold voltage trigger value */
 constexpr float bots_threshold_voltage_triggered = 0.5F;
 
-/*! \brief */
+/*! \brief bots update callback typedef */
 typedef void (*bots_update_hook_callback)(void);
 
-/*! \brief */
+/*! \brief return codes for the module functions */
 enum BotsReturnCode {
-    BOTS_RC_OK = 0,
-    BOTS_RC_NULL_POINTER,
-    BOTS_RC_ERROR,
+    BOTS_RC_OK = 0,       /*!< Function executed succesfully */
+    BOTS_RC_NULL_POINTER, /*!< An argument was a null pointer */
+    BOTS_RC_ERROR,        /*!< Function executed with an error */
 };
 
-/*! \brief */
+/*! \brief Structure to handle module state */
 struct BotsHandler {
-    float voltage;
-    bots_update_hook_callback update_hook;
+    float voltage;                         /*!< */
+    bots_update_hook_callback update_hook; /*!< update callback */
 };
 
 #endif // BOTS_H
