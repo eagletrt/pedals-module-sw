@@ -8,7 +8,7 @@
 
 #define THROTTLE_ERROR_VALUE (-1.0F)
 
-#define THROTTLE_UPDATE_PEDIOD_MS (5U)
+constexpr uint16_t throttle_routine_cycle = 3U;
 
 typedef void (*throttle_update_hook_callback)(void);
 

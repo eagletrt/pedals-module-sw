@@ -13,7 +13,7 @@
 /*!
  * \brief interval, in milliseconds, for `pedals_fsm_run_task`.
  */
-#define PEDALS_FSM_RUN_TASK_INTERVAL (3)
+constexpr uint16_t pedals_fsm_run_routine_cycle = 3U;
 
 /*! \brief Identifiers of the possible FSM states. */
 enum FSMStateID {

@@ -23,7 +23,7 @@ EAGLETRT_STATIC TaskList tasks = {
      .state = TASKS_STATE_ENABLED,
      .function = pedals_fsm_run_task,
      .start = 0U,
-     .interval = PEDALS_FSM_RUN_TASK_INTERVAL,
+     .interval = pedals_fsm_run_routine_cycle,
      .repeats = 0,
      },
 
@@ -75,7 +75,7 @@ EAGLETRT_STATIC TaskList tasks = {
      .state = TASKS_STATE_DISABLED,
      .function = throttle_api_routine_task,
      .start = 0U,
-     .interval = THROTTLE_UPDATE_PEDIOD_MS,
+     .interval = throttle_routine_cycle,
      .repeats = 0,
      },
     {
