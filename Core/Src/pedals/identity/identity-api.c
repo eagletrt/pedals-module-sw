@@ -41,7 +41,7 @@ void identity_api_send_pedals_version_info_task(uint8_t task_id) {
     union CanPrimaryMessage status_msg = {
         .pedalsversioninfo.build_time = tmp_buildtime,
         .pedalsversioninfo.commit_hash = tmp_commithash,
-        .pedalsversioninfo.dirty = (uint8_t)tmp_dirty,
+        .pedalsversioninfo.dirty = tmp_dirty,
     };
 
     EAGLETRT_API_UNUSED(
@@ -123,7 +123,7 @@ void identity_api_send_libcan_version_info_task(uint8_t task_id) {
     union CanPrimaryMessage status_msg = {
         .pedalslibcanversioninfo.generation_time = can_generation_time,
         .pedalslibcanversioninfo.commit_hash = tmp_commithash,
-        .pedalslibcanversioninfo.dirty = (uint8_t)tmp_dirty,
+        .pedalslibcanversioninfo.dirty = tmp_dirty,
     };
 
     EAGLETRT_API_UNUSED(
