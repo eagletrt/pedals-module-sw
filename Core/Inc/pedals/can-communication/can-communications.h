@@ -46,6 +46,11 @@
  */
 #define CAN_COMMUNICATIONS_TX_QUEUE_CAPACITY (32U)
 
+/*! \brief process tx task routine cycle time in milliseconds */
+constexpr uint16_t can_communiations_api_process_tx_routine_cycle = 1U;
+/*! \brief process rx task routine cycle time in milliseconds */
+constexpr uint16_t can_communiations_api_process_rx_routine_cycle = 1U;
+
 /*!
  * \brief Return codes for CAN-communications operations.
  */

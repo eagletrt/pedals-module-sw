@@ -19,6 +19,8 @@ EAGLETRT_STATIC struct FSMHandler pedals_fsm_handler;
 
 EAGLETRT_STATIC enum SchedulerTaskName idle_tasks[] = {
     SCHEDULER_TASK_PEDALS_FSM_RUN,
+    SCHEDULER_TASK_CAN_COMMUNICATION_PROCESS_TX,
+    SCHEDULER_TASK_CAN_COMMUNICATION_PROCESS_RX,
     SCHEDULER_TASK_IDENTITY_SEND_PEDALS_VERSION,
     SCHEDULER_TASK_IDENTITY_SEND_PEDALS_VERSION_INFO,
     SCHEDULER_TASK_IDENTITY_SEND_PEDALS_FSM,
@@ -34,11 +36,14 @@ EAGLETRT_STATIC enum SchedulerTaskName idle_tasks[] = {
 
 EAGLETRT_STATIC enum SchedulerTaskName flash_tasks[] = {
     SCHEDULER_TASK_PEDALS_FSM_RUN,
+    SCHEDULER_TASK_CAN_COMMUNICATION_PROCESS_TX,
+    SCHEDULER_TASK_CAN_COMMUNICATION_PROCESS_RX,
     SCHEDULER_TASK_IDENTITY_SEND_PEDALS_FSM,
 };
 
 EAGLETRT_STATIC enum SchedulerTaskName error_tasks[] = {
     SCHEDULER_TASK_PEDALS_FSM_RUN,
+    SCHEDULER_TASK_CAN_COMMUNICATION_PROCESS_TX,
     SCHEDULER_TASK_IDENTITY_SEND_PEDALS_FSM,
 };
 
@@ -93,13 +98,9 @@ EAGLETRT_STATIC void prv_fsm_routine_init(void *data) {
 EAGLETRT_STATIC void prv_fsm_routine_idle(void *data) {
     EAGLETRT_API_UNUSED(data);
 
-    can_communications_api_process_rx();
-
     if (bootloader_api_is_flashing()) {
         fsm_api_transition_to(&pedals_fsm_handler, FSM_STATE_FLASH);
     }
-
-    can_communications_api_process_tx();
 }
 
 /*! \brief FSM flash state routine */
@@ -109,8 +110,6 @@ EAGLETRT_STATIC void prv_fsm_routine_flash(void *data) {
     if (bootloader_api_is_timedout()) {
         fsm_api_transition_to(&pedals_fsm_handler, FSM_STATE_IDLE);
     }
-
-    can_communications_api_process_rx();
 }
 
 /*! \brief FSM error state routine */
