@@ -20,7 +20,6 @@
 #include "main.h"
 #include "adc.h"
 #include "dma.h"
-#include "eagletrt-fsm-api.h"
 #include "fdcan.h"
 #include "tim.h"
 #include "usart.h"
