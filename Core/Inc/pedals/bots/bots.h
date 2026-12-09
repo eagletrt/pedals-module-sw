@@ -1,6 +1,8 @@
 #ifndef BOTS_H
 #define BOTS_H
 
+//TODO: make this part of the brake module (this should not be his own module)
+
 #include <stdint.h>
 
 /*! \brief bots routine task cycle duration in milliseconds */
