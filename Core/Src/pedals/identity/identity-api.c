@@ -6,10 +6,6 @@
 void identity_api_send_pedals_version_task(uint8_t task_id) {
     EAGLETRT_API_UNUSED(task_id);
 
-    constexpr uint16_t major_version = 0;
-    constexpr uint16_t minor_version = 1;
-    constexpr uint16_t patch_version = 0;
-
     struct CanCommunicationFrame frame = {
         .id = CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSVERSION,
         .length = can_primary_byte_size_pedalsversion,
@@ -31,8 +27,6 @@ void identity_api_send_pedals_version_info_task(uint8_t task_id) {
     EAGLETRT_API_UNUSED(task_id);
 
     constexpr uint32_t tmp_buildtime = 0;
-    constexpr uint32_t tmp_commithash = 0;
-    constexpr bool tmp_dirty = false;
 
     struct CanCommunicationFrame frame = {
         .id = CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSVERSIONINFO,
@@ -40,8 +34,8 @@ void identity_api_send_pedals_version_info_task(uint8_t task_id) {
     };
     union CanPrimaryMessage status_msg = {
         .pedalsversioninfo.build_time = tmp_buildtime,
-        .pedalsversioninfo.commit_hash = tmp_commithash,
-        .pedalsversioninfo.dirty = tmp_dirty,
+        .pedalsversioninfo.commit_hash = identity_version_info_commit_hash,
+        .pedalsversioninfo.dirty = identity_version_dirty,
     };
 
     EAGLETRT_API_UNUSED(
@@ -113,17 +107,14 @@ void identity_api_send_libcan_version_task(uint8_t task_id) {
 void identity_api_send_libcan_version_info_task(uint8_t task_id) {
     EAGLETRT_API_UNUSED(task_id);
 
-    constexpr uint32_t tmp_commithash = 0;
-    constexpr bool tmp_dirty = 0;
-
     struct CanCommunicationFrame frame = {
         .id = CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSLIBCANVERSIONINFO,
         .length = can_primary_byte_size_pedalslibcanversioninfo,
     };
     union CanPrimaryMessage status_msg = {
         .pedalslibcanversioninfo.generation_time = can_generation_time,
-        .pedalslibcanversioninfo.commit_hash = tmp_commithash,
-        .pedalslibcanversioninfo.dirty = tmp_dirty,
+        .pedalslibcanversioninfo.commit_hash = identity_version_info_commit_hash,
+        .pedalslibcanversioninfo.dirty = identity_version_dirty,
     };
 
     EAGLETRT_API_UNUSED(
