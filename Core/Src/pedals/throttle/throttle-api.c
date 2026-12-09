@@ -1,6 +1,7 @@
 #include "throttle-api.h"
 #include "can-primary-api.h"
 #include "can-communications-api.h"
+#include "brake-api.h"
 #include "logger-api.h"
 #include "logger.h"
 
@@ -90,8 +91,12 @@ void prv_throttle_calculate_next_state(float new_value) {
     }
 }
 
-enum ThrottleReturnCode throttle_api_init(throttle_timer_callback start_timer, throttle_timer_callback stop_timer) {
-    if (start_timer == NULL || stop_timer == NULL) {
+enum ThrottleReturnCode throttle_api_init(
+    throttle_timer_callback start_timer,
+    throttle_timer_callback stop_timer,
+    throttle_update_hook_callback update_hook) {
+
+    if (start_timer == nullptr || stop_timer == nullptr || update_hook == nullptr) {
         return THROTTLE_RC_NULL_POINTER;
     }
 
@@ -99,6 +104,7 @@ enum ThrottleReturnCode throttle_api_init(throttle_timer_callback start_timer, t
 
     throttle_handler.start_timer = start_timer;
     throttle_handler.stop_timer = stop_timer;
+    throttle_handler.update_hook = update_hook;
     return THROTTLE_RC_OK;
 }
 
@@ -108,14 +114,13 @@ void throttle_api_update_pedal_values(float apps1, float apps2, float apps3) {
     throttle_handler.apps_travel_percentages[2] = apps3;
 }
 
-void throttle_api_update_internal_status(uint32_t tick) {
+void throttle_api_routine_task(uint8_t task_id) {
+    EAGLETRT_API_UNUSED(task_id);
+
+    throttle_handler.update_hook();
+
     constexpr float throttle_max_percentage = 1.0F;
     constexpr float throttle_min_percentage = 0.0F;
-
-    if (tick - throttle_handler.last_update_tick < THROTTLE_UPDATE_PEDIOD_MS) {
-        return;
-    }
-    throttle_handler.last_update_tick = tick;
 
     // if status is THROTTLE_STATUS_IMPLAUSIBILITY_ERROR you can't recover from the error, leave the throttle state as it is
     if (throttle_handler.status != THROTTLE_STATUS_OK && throttle_handler.status != THROTTLE_STATUS_IMPLAUSIBILITY_RECOVERABLE) {
@@ -156,35 +161,55 @@ void throttle_api_implausibility_timeout_trigger() {
     throttle_handler.is_implausibility_timeout = true;
 }
 
-enum ThrottleReturnCode throttle_api_send_status(uint32_t tick) {
-    if (tick - throttle_handler.last_status_tick < can_primary_cycle_time_pedalsthrottle) {
-        return THROTTLE_RC_OK;
-    }
-    throttle_handler.last_status_tick = tick;
+void throttle_api_send_status_task(uint8_t task_id) {
+    EAGLETRT_API_UNUSED(task_id);
 
     struct CanCommunicationFrame frame = {
         .id = CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSTHROTTLE,
         .length = can_primary_byte_size_pedalsthrottle,
     };
-    union CanPrimaryMessages status_msg = {
+    union CanPrimaryMessage status_msg = {
         .pedalsthrottle.apps1 = throttle_handler.apps_travel_percentages[THROTTLE_ID_APPS_1],
         .pedalsthrottle.apps2 = throttle_handler.apps_travel_percentages[THROTTLE_ID_APPS_2],
         .pedalsthrottle.apps3 = throttle_handler.apps_travel_percentages[THROTTLE_ID_APPS_3],
         .pedalsthrottle.travel = throttle_handler.travel_percentage,
-        .pedalsthrottle.plausibility = throttle_handler.status,
+        .pedalsthrottle.plausibility = (enum CanPrimaryThrottlePlausibility)throttle_handler.status,
     };
 
-    //logger_api_log(LOGGER_LEVEL_DEBUG, "Throttle: Sending Status: apps1:%f, apps2=%f, apps3=%f, travel=%f, plausibility=%d", throttle_handler.apps_travel_percentages[THROTTLE_ID_APPS_1], throttle_handler.apps_travel_percentages[THROTTLE_ID_APPS_2], throttle_handler.apps_travel_percentages[THROTTLE_ID_APPS_3], throttle_handler.travel_percentage, throttle_handler.status);
+    EAGLETRT_API_UNUSED(
+        can_primary_api_serialize_from_id(CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSTHROTTLE,
+                                          &status_msg,
+                                          frame.data));
+    can_communications_api_add_to_tx_buffer(&frame);
+}
 
-    // logger_api_log(LOGGER_LEVEL_EMPTY, "\n>apps1_converted:%f\n>apps2_converted:%f\n>apps3_converted:%f\n>travel:%f\n>plausibility:%d", throttle_handler.apps_travel_percentages[THROTTLE_ID_APPS_1], throttle_handler.apps_travel_percentages[THROTTLE_ID_APPS_2], throttle_handler.apps_travel_percentages[THROTTLE_ID_APPS_3], throttle_handler.travel_percentage, throttle_handler.status);
+void throttle_api_set_apps_voltages(float apps1, float apps2, float apps3) {
+    throttle_handler.apps_voltages[THROTTLE_ID_APPS_1] = apps1;
+    throttle_handler.apps_voltages[THROTTLE_ID_APPS_2] = apps2;
+    throttle_handler.apps_voltages[THROTTLE_ID_APPS_3] = apps3;
+}
 
-    //logger_api_log(LOGGER_LEVEL_EMPTY, "\n>travel:%f\n>plausibility:%d", throttle_handler.travel_percentage, throttle_handler.status);
+void throttle_api_send_voltages_task(uint8_t task_id) {
+    EAGLETRT_API_UNUSED(task_id);
 
-    if (can_primary_api_serialize_from_id(CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSTHROTTLE, &status_msg, frame.data) == -1) {
-        return THROTTLE_RC_ERROR;
-    }
-    if (can_communications_api_add_to_tx_buffer(&frame) != CAN_COMMUNICATION_RC_OK) {
-        return THROTTLE_RC_ERROR;
-    }
-    return THROTTLE_RC_OK;
+    struct CanCommunicationFrame frame = {
+        .id = CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSTHROTTLEVOLTAGES,
+        .length = can_primary_byte_size_pedalsthrottlevoltages,
+    };
+    // only one front and one rear pressure sensor: mirror them on left/right, like PedalsBrake
+    union CanPrimaryMessage voltages_msg = {
+        .pedalsthrottlevoltages.apps1 = throttle_handler.apps_voltages[THROTTLE_ID_APPS_1],
+        .pedalsthrottlevoltages.apps2 = throttle_handler.apps_voltages[THROTTLE_ID_APPS_2],
+        .pedalsthrottlevoltages.apps3 = throttle_handler.apps_voltages[THROTTLE_ID_APPS_3],
+        .pedalsthrottlevoltages.pressure_fl = brake_api_get_front_pressure_voltage(),
+        .pedalsthrottlevoltages.pressure_fr = brake_api_get_front_pressure_voltage(),
+        .pedalsthrottlevoltages.pressure_rl = brake_api_get_rear_pressure_voltage(),
+        .pedalsthrottlevoltages.pressure_rr = brake_api_get_rear_pressure_voltage(),
+    };
+
+    EAGLETRT_API_UNUSED(
+        can_primary_api_serialize_from_id(CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSTHROTTLEVOLTAGES,
+                                          &voltages_msg,
+                                          frame.data));
+    can_communications_api_add_to_tx_buffer(&frame);
 }

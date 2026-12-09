@@ -11,27 +11,75 @@
 #include "eagletrt-api.h"
 #include "can-communications-api.h"
 #include "bootloader-api.h"
-#include "brake-api.h"
-#include "throttle-api.h"
 #include "post-api.h"
-#include "identity-api.h"
 #include "scheduler-api.h"
 
 /*! \brief Private Module FSMHandler */
 EAGLETRT_STATIC struct FSMHandler pedals_fsm_handler;
 
-EAGLETRT_STATIC fsm_update_module_callback update_module;
-EAGLETRT_STATIC fsm_get_tick_callback get_tick;
+EAGLETRT_STATIC enum SchedulerTaskName idle_tasks[] = {
+    SCHEDULER_TASK_PEDALS_FSM_RUN,
+    SCHEDULER_TASK_CAN_COMMUNICATION_PROCESS_TX,
+    SCHEDULER_TASK_CAN_COMMUNICATION_PROCESS_RX,
+    SCHEDULER_TASK_IDENTITY_SEND_PEDALS_VERSION,
+    SCHEDULER_TASK_IDENTITY_SEND_PEDALS_VERSION_INFO,
+    SCHEDULER_TASK_IDENTITY_SEND_PEDALS_FSM,
+    SCHEDULER_TASK_IDENTITY_SEND_LIBCAN_VERSION,
+    SCHEDULER_TASK_IDENTITY_SEND_LIBCAN_VERSION_INFO,
+    SCHEDULER_TASK_THROTTLE_ROUTINE,
+    SCHEDULER_TASK_THROTTLE_SEND_STATUS,
+    SCHEDULER_TASK_THROTTLE_SEND_VOLTAGES,
+    SCHEDULER_TASK_BRAKE_ROUTINE,
+    SCHEDULER_TASK_BRAKE_SEND_STATUS,
+    SCHEDULER_TASK_BOTS_ROUTINE,
+};
 
-EAGLETRT_STATIC uint32_t fsm_last_module_update_tick = 0;
+EAGLETRT_STATIC enum SchedulerTaskName flash_tasks[] = {
+    SCHEDULER_TASK_PEDALS_FSM_RUN,
+    SCHEDULER_TASK_CAN_COMMUNICATION_PROCESS_TX,
+    SCHEDULER_TASK_CAN_COMMUNICATION_PROCESS_RX,
+    SCHEDULER_TASK_IDENTITY_SEND_PEDALS_FSM,
+};
 
-EAGLETRT_STATIC void prv_fsm_update_modules(uint32_t tick) {
-    if (tick - fsm_last_module_update_tick >= FSM_MODULES_UPDATE_PERIOD_MS) {
-        fsm_last_module_update_tick = tick;
-        update_module();
+EAGLETRT_STATIC enum SchedulerTaskName error_tasks[] = {
+    SCHEDULER_TASK_PEDALS_FSM_RUN,
+    SCHEDULER_TASK_CAN_COMMUNICATION_PROCESS_TX,
+    SCHEDULER_TASK_IDENTITY_SEND_PEDALS_FSM,
+};
+
+/*!
+ * \defgroup FSMTaskHelpers
+ * \{
+ */
+
+/*! \brief enable all tasks */
+EAGLETRT_STATIC void prv_fsm_enable_tasks(void) {
+    for (enum SchedulerTaskName task_id = 0; task_id < SCHEDULER_TASKS_COUNT; task_id++) {
+        scheduler_api_enable_task(task_id);
     }
-    throttle_api_update_internal_status(tick);
 }
+
+/*!
+ * \brief FSM bulk enable of specified `tasks`
+ *
+ * \param tasks List of tasks to be enabled
+ * \param task_count Lenght of the task list
+ */
+EAGLETRT_STATIC void prv_fsm_tasks_set(enum SchedulerTaskName *tasks, size_t task_count) {
+    if (task_count == 0 || tasks == nullptr) {
+        return;
+    }
+
+    for (enum SchedulerTaskName task_id = 0; task_id < SCHEDULER_TASKS_COUNT; task_id++) {
+        scheduler_api_pause_task(task_id);
+    }
+
+    for (size_t i = 0; i < task_count; i++) {
+        scheduler_api_enable_task(tasks[i]);
+    }
+}
+
+/*! \} */
 
 /*!
  * \defgroup FSMRoutines
@@ -44,51 +92,20 @@ EAGLETRT_STATIC void prv_fsm_routine_init(void *data) {
     if (post_api_init(init_struct) != POST_RC_OK) {
         fsm_api_transition_to(&pedals_fsm_handler, FSM_STATE_ERROR);
     }
-    if (init_struct->update_module == nullptr || init_struct->get_tick == nullptr) {
-        fsm_api_transition_to(&pedals_fsm_handler, FSM_STATE_ERROR);
-    }
-    update_module = init_struct->update_module;
-    get_tick = init_struct->get_tick;
 }
 
 /*! \brief FSM idle state routine */
 EAGLETRT_STATIC void prv_fsm_routine_idle(void *data) {
     EAGLETRT_API_UNUSED(data);
 
-    uint32_t current_tick = get_tick();
-
-    can_communications_api_process_rx();
-
-    prv_fsm_update_modules(current_tick);
-
     if (bootloader_api_is_flashing()) {
         fsm_api_transition_to(&pedals_fsm_handler, FSM_STATE_FLASH);
     }
-
-    identity_api_send_pedals_version(current_tick);
-    identity_api_send_pedals_version_info(current_tick);
-
-    identity_api_send_libcan_version(current_tick);
-    identity_api_send_libcan_version_info(current_tick);
-
-    identity_api_send_pedals_fsm(current_tick, fsm_api_get_state(&pedals_fsm_handler));
-
-    throttle_api_send_status(current_tick);
-    brake_api_send_status(current_tick);
-
-    can_communications_api_process_tx();
 }
 
 /*! \brief FSM flash state routine */
 EAGLETRT_STATIC void prv_fsm_routine_flash(void *data) {
     EAGLETRT_API_UNUSED(data);
-
-    if (can_communications_api_process_rx() != CAN_COMMUNICATION_RC_OK) {
-        fsm_api_transition_to(&pedals_fsm_handler, FSM_STATE_ERROR);
-        return;
-    }
-
-    prv_fsm_update_modules(get_tick());
 
     if (bootloader_api_is_timedout()) {
         fsm_api_transition_to(&pedals_fsm_handler, FSM_STATE_IDLE);
@@ -110,48 +127,45 @@ EAGLETRT_STATIC void prv_fsm_routine_error(void *data) {
 /*! \brief FSM transition callback from init to idle */
 EAGLETRT_STATIC void prv_fsm_init_to_idle(void *data) {
     EAGLETRT_API_UNUSED(data);
-}
-/*! \brief FSM transition callback from init to error */
-EAGLETRT_STATIC void prv_fsm_init_to_error(void *data) {
-    EAGLETRT_API_UNUSED(data);
+    prv_fsm_enable_tasks();
 }
 
 /*! \brief FSM transition callback from idle to flash */
 EAGLETRT_STATIC void prv_fsm_idle_to_flash(void *data) {
     EAGLETRT_API_UNUSED(data);
+    prv_fsm_tasks_set(flash_tasks, (sizeof(flash_tasks) / sizeof(flash_tasks[0])));
     bootloader_api_watchdog_restart();
-}
-/*! \brief FSM transition callback from idle to error */
-EAGLETRT_STATIC void prv_fsm_idle_to_error(void *data) {
-    EAGLETRT_API_UNUSED(data);
 }
 
 /*! \brief FSM transition callback from flash to idle */
 EAGLETRT_STATIC void prv_fsm_flash_to_idle(void *data) {
     EAGLETRT_API_UNUSED(data);
+    prv_fsm_tasks_set(idle_tasks, (sizeof(idle_tasks) / sizeof(idle_tasks[0])));
     bootloader_api_set_flashing(false);
 }
-/*! \brief FSM transition callback from flash to error */
-EAGLETRT_STATIC void prv_fsm_flash_to_error(void *data) {
+
+/*! \brief FSM transition callback from any state to error */
+EAGLETRT_STATIC void prv_fsm_to_error(void *data) {
     EAGLETRT_API_UNUSED(data);
+    prv_fsm_tasks_set(error_tasks, (sizeof(error_tasks) / sizeof(error_tasks[0])));
 }
 
 /*! \} */
 
 /*! \brief FSM transitions from init */
 const struct Transition fsm_init_transitions[] = {
-    { .to = FSM_STATE_IDLE,  .function = prv_fsm_init_to_idle  },
-    { .to = FSM_STATE_ERROR, .function = prv_fsm_init_to_error },
+    { .to = FSM_STATE_IDLE,  .function = prv_fsm_init_to_idle },
+    { .to = FSM_STATE_ERROR, .function = prv_fsm_to_error     },
 };
 /*! \brief FSM transitions from idle */
 const struct Transition fsm_idle_transitions[] = {
     { .to = FSM_STATE_FLASH, .function = prv_fsm_idle_to_flash },
-    { .to = FSM_STATE_ERROR, .function = prv_fsm_idle_to_error },
+    { .to = FSM_STATE_ERROR, .function = prv_fsm_to_error      },
 };
 /*! \brief FSM transitions from flash */
 const struct Transition fsm_flash_transitions[] = {
-    { .to = FSM_STATE_IDLE,  .function = prv_fsm_flash_to_idle  },
-    { .to = FSM_STATE_ERROR, .function = prv_fsm_flash_to_error },
+    { .to = FSM_STATE_IDLE,  .function = prv_fsm_flash_to_idle },
+    { .to = FSM_STATE_ERROR, .function = prv_fsm_to_error      },
 };
 
 /*! \brief FSM possible states */
@@ -207,4 +221,9 @@ enum FSMReturnCode pedals_fsm_api_transition_to(enum FSMStateID state_id) {
 
 enum FSMStateID pedals_fsm_api_get_state(void) {
     return fsm_api_get_state(&pedals_fsm_handler);
+}
+
+void pedals_fsm_run_task(uint8_t task_id) {
+    EAGLETRT_API_UNUSED(task_id);
+    pedals_fsm_api_run_state(nullptr);
 }

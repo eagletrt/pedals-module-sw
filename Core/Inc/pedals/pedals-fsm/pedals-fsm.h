@@ -11,9 +11,9 @@
 #include <stdint.h>
 
 /*!
- * \brief Minimum interval, in milliseconds, between two module updates.
+ * \brief interval, in milliseconds, for `pedals_fsm_run_task`.
  */
-#define FSM_MODULES_UPDATE_PERIOD_MS (3)
+constexpr uint16_t pedals_fsm_run_routine_cycle = 3U;
 
 /*! \brief Identifiers of the possible FSM states. */
 enum FSMStateID {

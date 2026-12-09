@@ -46,6 +46,11 @@
  */
 #define CAN_COMMUNICATIONS_TX_QUEUE_CAPACITY (32U)
 
+/*! \brief process tx task routine cycle time in milliseconds */
+constexpr uint16_t can_communiations_api_process_tx_routine_cycle = 1U;
+/*! \brief process rx task routine cycle time in milliseconds */
+constexpr uint16_t can_communiations_api_process_rx_routine_cycle = 1U;
+
 /*!
  * \brief Return codes for CAN-communications operations.
  */
@@ -96,7 +101,7 @@ typedef enum CanCommunicationReturnCode (*can_communications_send_callback)(cons
  *
  *     \code
  *     static enum CanCommunicationReturnCode primary_on_receive(const struct CanCommunicationFrame *frame) {
- *         union CanPrimaryMessages decoded;
+ *         union CanPrimaryMessage decoded;
  *         if (can_primary_api_deserialize_from_id(frame->id, frame->data, &decoded) < 0) {
  *             return CAN_COMMUNICATION_RC_RECEIVE_HANDLER_ERROR;
  *         }

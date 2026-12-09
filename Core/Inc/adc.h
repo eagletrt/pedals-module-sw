@@ -54,15 +54,38 @@ void MX_ADC1_Init(void);
 
 /* USER CODE BEGIN Prototypes */
 
+/*! \brief adc module initialization function */
 void adc_init(void);
 
+/*!
+ * \brief  reads the adc raw value
+ * \param  reading value index to be extracted from adc buffer
+ * \return uint16_t the value at the \p reading index of the adc buffer
+ * */
 uint16_t adc_read_raw(enum AdcReading reading);
 
+/*!
+ * \brief  gets the name of the reading sensor as a string
+ * \param  reading sensor to get the name
+ * \return char* string corresponding to \p reading
+ */
 char *adc_get_reading_name(enum AdcReading reading);
 
+/*!
+ * \brief  gets the name of the reading sensor as a string
+ * \param  reading sensor to read the voltage
+ * \return float voltage corresponding to \p reading
+ */
 float adc_read_voltage(enum AdcReading reading);
 
-void adc_update_modules();
+/*! \brief update the apps throttle values */
+void adc_update_apps(void);
+
+/*! \brief update the brakes values */
+void adc_update_brake(void);
+
+/*! \brief update the bots values */
+void adc_update_bots(void);
 
 /* USER CODE END Prototypes */
 

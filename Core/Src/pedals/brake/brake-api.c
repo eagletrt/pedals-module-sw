@@ -7,7 +7,17 @@
 
 EAGLETRT_STATIC struct BrakeHandler brake_handler;
 
-void brake_api_update_pedal_travel_percentage(float percentage) {
+enum BrakeReturnCode brake_api_init(brake_update_hook_callback update_hook) {
+    if (update_hook == nullptr) {
+        return BRAKE_RC_ERROR;
+    }
+
+    brake_handler.update_hook = update_hook;
+
+    return BRAKE_RC_OK;
+}
+
+void brake_api_set_pedal_travel_percentage(float percentage) {
     if (percentage > -0.05F && percentage < 1.05F) {
         percentage = EAGLETRT_API_CLAMP(percentage, 0.0F, 1.0F);
         //percentage = -1.0F;
@@ -17,50 +27,65 @@ void brake_api_update_pedal_travel_percentage(float percentage) {
     brake_handler.pedal_travel = percentage;
 }
 
-void brake_api_update_front_pressure(float pressure) {
+void brake_api_set_front_pressure(float pressure) {
     brake_handler.front_pressure = pressure;
 }
 
-void brake_api_update_rear_pressure(float pressure) {
+void brake_api_set_rear_pressure(float pressure) {
     brake_handler.rear_pressure = pressure;
 }
 
-float brake_api_get_pedal_travel_percentage() {
+void brake_api_set_pressure_voltages(float front, float rear) {
+    brake_handler.front_pressure_voltage = front;
+    brake_handler.rear_pressure_voltage = rear;
+}
+
+float brake_api_get_front_pressure_voltage(void) {
+    return brake_handler.front_pressure_voltage;
+}
+
+float brake_api_get_rear_pressure_voltage(void) {
+    return brake_handler.rear_pressure_voltage;
+}
+
+float brake_api_get_pedal_travel_percentage(void) {
     return brake_handler.pedal_travel;
 }
 
-float brake_api_get_front_pressure() {
+float brake_api_get_front_pressure(void) {
     return brake_handler.front_pressure;
 }
 
-float brake_api_get_rear_pressure() {
+float brake_api_get_rear_pressure(void) {
     return brake_handler.rear_pressure;
 }
 
-enum BrakeReturnCode brake_api_send_status(uint32_t tick) {
-    if (tick - brake_handler.last_tick < can_primary_cycle_time_pedalsbrake) {
-        return BRAKE_RC_OK;
-    }
-    brake_handler.last_tick = tick;
+void brake_api_routine_task(uint8_t task_id) {
+    EAGLETRT_API_UNUSED(task_id);
+
+    brake_handler.update_hook();
+}
+
+void brake_api_send_status_task(uint8_t task_id) {
+    EAGLETRT_API_UNUSED(task_id);
 
     struct CanCommunicationFrame frame = {
         .id = CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSBRAKE,
         .length = can_primary_byte_size_pedalsbrake
     };
-    union CanPrimaryMessages data = {
-        .pedalsbrake.pressurefl = brake_handler.front_pressure,
-        .pedalsbrake.pressurefr = brake_handler.front_pressure,
-        .pedalsbrake.pressurerl = brake_handler.rear_pressure,
-        .pedalsbrake.pressurerr = brake_handler.rear_pressure,
+    union CanPrimaryMessage data = {
+        .pedalsbrake.pressure_fl = brake_handler.front_pressure,
+        .pedalsbrake.pressure_fr = brake_handler.front_pressure,
+        .pedalsbrake.pressure_rl = brake_handler.rear_pressure,
+        .pedalsbrake.pressure_rr = brake_handler.rear_pressure,
         .pedalsbrake.travel = brake_handler.pedal_travel,
-        .pedalsbrake.botsvoltage = bots_get_voltage(),
+        .pedalsbrake.bots_voltage = bots_api_get_voltage(),
     };
 
-    if (can_primary_api_serialize_from_id(CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSBRAKE, &data, frame.data) == -1) {
-        return BRAKE_RC_ERROR;
-    }
-    if (can_communications_api_add_to_tx_buffer(&frame) != CAN_COMMUNICATION_RC_OK) {
-        return BRAKE_RC_ERROR;
-    }
-    return BRAKE_RC_OK;
+    EAGLETRT_API_UNUSED(
+        can_primary_api_serialize_from_id(
+            CAN_PRIMARY_MESSAGE_FRAME_ID_PEDALSBRAKE,
+            &data,
+            frame.data));
+    can_communications_api_add_to_tx_buffer(&frame);
 }

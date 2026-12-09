@@ -160,10 +160,16 @@ int main(void) {
                    .cs_enter = __disable_irq,
                    .cs_exit = __enable_irq,
                    },
-        .update_module = adc_update_modules,
+        .throttle_update_hook = adc_update_apps,
+        .brake_update_hook = adc_update_brake,
+        .bots_update_hook = adc_update_bots,
         .get_tick = HAL_GetTick,
         .reboot = HAL_NVIC_SystemReset,
     };
+
+    if (scheduler_api_init(HAL_GetTick) != SCHEDULER_RC_OK) {
+        Error_Handler();
+    }
 
     //TODO: decide how to manage errors
     if (pedals_fsm_api_init() != FSM_RC_OK) {
@@ -182,8 +188,8 @@ int main(void) {
     /* Infinite loop */
     /* USER CODE BEGIN WHILE */
     while (1) {
-        pedals_fsm_api_run_state(nullptr);
-        scheduler_api_routine();
+        scheduler_api_watchdogs_routine();
+        scheduler_api_tasks_routine();
         /* USER CODE END WHILE */
 
         /* USER CODE BEGIN 3 */

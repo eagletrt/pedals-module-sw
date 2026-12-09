@@ -2,7 +2,18 @@
 #define BRAKE_API_H
 
 #include "brake.h"
-#include "logger-api.h"
+#include <stdint.h>
+
+/*!
+ * \brief Function to initialize the external callback of the module
+ *
+ * \param update_hook Callback that updates the status of the module
+ *
+ * \retval BRAKE_RC_OK Executed succesfully
+ * \retval BRAKE_RC_NULLPOINTER `update_hook` was a null pointer
+ * \retval BRAKE_RC_ERROR An error was encountered
+ */
+enum BrakeReturnCode brake_api_init(brake_update_hook_callback update_hook);
 
 /*!
  * \brief Function to call when ADC finished its conversion of the pedal travel percentage
@@ -11,7 +22,7 @@
  *
  * \details This function will enforce the restriction in values of the 'percentage' parameter, if not in range [0,1] the saved value will be -1
  */
-void brake_api_update_pedal_travel_percentage(float percentage);
+void brake_api_set_pedal_travel_percentage(float percentage);
 
 /*!
  * \brief Function to call when ADC finished its conversion of the front brake liquid pressure
@@ -20,7 +31,7 @@ void brake_api_update_pedal_travel_percentage(float percentage);
  *
  * \details This function cannot check if the value is out of range, always check parameter value before calling the function
  */
-void brake_api_update_front_pressure(float pressure);
+void brake_api_set_front_pressure(float pressure);
 
 /*!
  * \brief Function to call when ADC finished its conversion of the rear brake liquid pressure
@@ -29,7 +40,16 @@ void brake_api_update_front_pressure(float pressure);
  *
  * \details This function cannot check if the value is out of range, always check parameter value before calling the function
  */
-void brake_api_update_rear_pressure(float pressure);
+void brake_api_set_rear_pressure(float pressure);
+
+/*! \brief Store the raw front/rear brake pressure sensor voltages [V] */
+void brake_api_set_pressure_voltages(float front, float rear);
+
+/*! \brief Last front brake pressure sensor voltage [V] */
+float brake_api_get_front_pressure_voltage(void);
+
+/*! \brief Last rear brake pressure sensor voltage [V] */
+float brake_api_get_rear_pressure_voltage(void);
 
 /*!
  * \brief Returns value of the last read brake pedal travel percentage
@@ -52,12 +72,12 @@ float brake_api_get_front_pressure();
  */
 float brake_api_get_rear_pressure();
 
+/*! \brief Updates the brake status */
+void brake_api_routine_task(uint8_t task_id);
+
 /*!
  * \brief Send brake status (travel percentage, front and rear brake pressure) to CAN at a certain rate
- * 
- * \param tick current tick, used to check if it waited enough time before sending
- * \return enum BrakeReturnCode if it was able to send the message or not
  */
-enum BrakeReturnCode brake_api_send_status(uint32_t tick);
+void brake_api_send_status_task(uint8_t task_id);
 
 #endif //BRAKE_API_H
