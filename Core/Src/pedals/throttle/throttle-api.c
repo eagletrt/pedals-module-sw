@@ -2,8 +2,6 @@
 #include "can-primary-api.h"
 #include "can-communications-api.h"
 #include "brake-api.h"
-#include "logger-api.h"
-#include "logger.h"
 
 EAGLETRT_STATIC struct ThrottleHandler throttle_handler;
 
@@ -29,7 +27,7 @@ float prv_throttle_calculate_next_value(const float apps[THROTTLE_ID_COUNT]) {
         // We just need to care if the current sensors if invalid because only the difference between invalids would throw off the next check
         // Any other check, even if next sensor is invalid, would fail the next if
         if (apps[i] != THROTTLE_ERROR_VALUE) {
-            float diff = apps[i] - apps[(i + 1) % 3];
+            float diff = apps[i] - apps[(i + 1) % THROTTLE_ID_COUNT];
             if (diff < 0.0F) {
                 diff *= -1.0F;
             }
@@ -45,11 +43,11 @@ float prv_throttle_calculate_next_value(const float apps[THROTTLE_ID_COUNT]) {
     //     - If there are two or one valid pair, it means that we can choose whichever pair
     //     - If zero valid pairs, you must return that values have become implausible
     float result = THROTTLE_ERROR_VALUE;
-    if (valid_apps_pair_count == 3) {
-        result = (apps[THROTTLE_ID_APPS_1] + apps[THROTTLE_ID_APPS_2] + apps[THROTTLE_ID_APPS_3]) / (float)THROTTLE_ID_COUNT;
+    if (valid_apps_pair_count == THROTTLE_ID_COUNT) {
+        result = (apps[THROTTLE_ID_APPS_1] + apps[THROTTLE_ID_APPS_2]) / (float)THROTTLE_ID_COUNT;
         result = prv_throttle_remove_deadzone(result);
     } else if (valid_apps_pair_count > 0) {
-        result = (apps[last_valid_apps_pair_index] + apps[(last_valid_apps_pair_index + 1) % 3]) / (float)THROTTLE_MIN_NUMBER_VALID_APPS;
+        result = (apps[last_valid_apps_pair_index] + apps[(last_valid_apps_pair_index + 1) % THROTTLE_ID_COUNT]) / (float)THROTTLE_MIN_NUMBER_VALID_APPS;
         result = prv_throttle_remove_deadzone(result);
     }
     return result;
@@ -108,10 +106,9 @@ enum ThrottleReturnCode throttle_api_init(
     return THROTTLE_RC_OK;
 }
 
-void throttle_api_update_pedal_values(float apps1, float apps2, float apps3) {
+void throttle_api_update_pedal_values(float apps1, float apps2) {
     throttle_handler.apps_travel_percentages[0] = apps1;
     throttle_handler.apps_travel_percentages[1] = apps2;
-    throttle_handler.apps_travel_percentages[2] = apps3;
 }
 
 void throttle_api_routine_task(uint8_t task_id) {
@@ -171,7 +168,7 @@ void throttle_api_send_status_task(uint8_t task_id) {
     union CanPrimaryMessage status_msg = {
         .pedalsthrottle.apps1 = throttle_handler.apps_travel_percentages[THROTTLE_ID_APPS_1],
         .pedalsthrottle.apps2 = throttle_handler.apps_travel_percentages[THROTTLE_ID_APPS_2],
-        .pedalsthrottle.apps3 = throttle_handler.apps_travel_percentages[THROTTLE_ID_APPS_3],
+        .pedalsthrottle.apps3 = 0.0F, //TODO: waiting for removal
         .pedalsthrottle.travel = throttle_handler.travel_percentage,
         .pedalsthrottle.plausibility = (enum CanPrimaryThrottlePlausibility)throttle_handler.status,
     };
@@ -183,10 +180,9 @@ void throttle_api_send_status_task(uint8_t task_id) {
     can_communications_api_add_to_tx_buffer(&frame);
 }
 
-void throttle_api_set_apps_voltages(float apps1, float apps2, float apps3) {
+void throttle_api_set_apps_voltages(float apps1, float apps2) {
     throttle_handler.apps_voltages[THROTTLE_ID_APPS_1] = apps1;
     throttle_handler.apps_voltages[THROTTLE_ID_APPS_2] = apps2;
-    throttle_handler.apps_voltages[THROTTLE_ID_APPS_3] = apps3;
 }
 
 void throttle_api_send_voltages_task(uint8_t task_id) {
@@ -200,7 +196,7 @@ void throttle_api_send_voltages_task(uint8_t task_id) {
     union CanPrimaryMessage voltages_msg = {
         .pedalsthrottlevoltages.apps1 = throttle_handler.apps_voltages[THROTTLE_ID_APPS_1],
         .pedalsthrottlevoltages.apps2 = throttle_handler.apps_voltages[THROTTLE_ID_APPS_2],
-        .pedalsthrottlevoltages.apps3 = throttle_handler.apps_voltages[THROTTLE_ID_APPS_3],
+        .pedalsthrottlevoltages.apps3 = 0.0F, //TODO: waiting for removal
         .pedalsthrottlevoltages.pressure_fl = brake_api_get_front_pressure_voltage(),
         .pedalsthrottlevoltages.pressure_fr = brake_api_get_front_pressure_voltage(),
         .pedalsthrottlevoltages.pressure_rl = brake_api_get_rear_pressure_voltage(),

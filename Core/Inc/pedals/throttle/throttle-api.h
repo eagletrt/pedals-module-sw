@@ -22,9 +22,8 @@ enum ThrottleReturnCode throttle_api_init(
  *
  * \param apps1 Percentage of pedal travel read from APPS1, must be in range [0,1] or -1 if the original sensor read an out of bound value
  * \param apps2 Percentage of pedal travel read from APPS2, must be in range [0,1] or -1 if the original sensor read an out of bound value
- * \param apps3 Percentage of pedal travel read from APPS3, must be in range [0,1] or -1 if the original sensor read an out of bound value
  */
-void throttle_api_update_pedal_values(float apps1, float apps2, float apps3);
+void throttle_api_update_pedal_values(float apps1, float apps2);
 
 /*!
  * \brief Updates the combined throttle pedal travel percentage and its status as a consequence
@@ -56,13 +55,11 @@ float throttle_api_get_apps(enum ThrottleId apps_id);
 /*! \brief Function to activate when implausibility timer goes off */
 void throttle_api_implausibility_timeout_trigger(void);
 
-/*!
- * \brief Sends throttle status to CAN at a certain rate
- */
+/*! \brief Sends throttle status to CAN at a certain rate */
 void throttle_api_send_status_task(uint8_t task_id);
 
 /*! \brief Store the raw APPS sensor voltages [V] */
-void throttle_api_set_apps_voltages(float apps1, float apps2, float apps3);
+void throttle_api_set_apps_voltages(float apps1, float apps2);
 
 /*! \brief Send raw APPS and brake pressure sensor voltages (PedalsThrottleVoltages) on CAN */
 void throttle_api_send_voltages_task(uint8_t task_id);

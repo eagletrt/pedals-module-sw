@@ -34,7 +34,6 @@ enum ThrottleReturnCode {
 enum ThrottleId {
     THROTTLE_ID_APPS_1, /*!< First apps*/
     THROTTLE_ID_APPS_2, /*!< Second apps*/
-    THROTTLE_ID_APPS_3, /*!< Third apps*/
     THROTTLE_ID_COUNT,  /*!< Number of APPS present*/
 };
 

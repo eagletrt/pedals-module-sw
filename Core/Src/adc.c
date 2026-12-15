@@ -299,12 +299,10 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc) {
 void adc_update_apps(void) {
     throttle_api_set_apps_voltages(
         adc_voltages[ADC_READING_APPS_1],
-        adc_voltages[ADC_READING_APPS_2],
-        adc_voltages[ADC_READING_APPS_3]);
+        adc_voltages[ADC_READING_APPS_2]);
     throttle_api_update_pedal_values(
         ADC_CONV_APPS1_NORMALIZE(adc_voltages[ADC_READING_APPS_1]),
-        ADC_CONV_APPS2_NORMALIZE(adc_voltages[ADC_READING_APPS_2]),
-        ADC_CONV_APPS3_NORMALIZE(adc_voltages[ADC_READING_APPS_3]));
+        ADC_CONV_APPS2_NORMALIZE(adc_voltages[ADC_READING_APPS_2]));
 }
 
 void adc_update_brake(void) {
