@@ -16,39 +16,19 @@ float prv_throttle_remove_deadzone(float percentage) {
 }
 
 float prv_throttle_calculate_next_value(const float apps[THROTTLE_ID_COUNT]) {
-    int valid_apps_pair_count = 0;
-    int last_valid_apps_pair_index = -1; // If > 0, it represents that pair i and i+1 (circular mode) is within ruleset
-
-    // To know what sensors to exclude we need to know if they are in range and have at least 1 other sensor within max allowed difference
-    // Cases can be hardcodable but even with three there are too many combinations of values, so we decide to count the number of good pairs
-    // This works because there are only three sensors to check, if more a more sofisticated approach is required
-    for (enum ThrottleId i = THROTTLE_ID_APPS_1; i < THROTTLE_ID_COUNT; i++) {
-        // check if it's in range [0,1] as per T 11.9.2
-        // We just need to care if the current sensors if invalid because only the difference between invalids would throw off the next check
-        // Any other check, even if next sensor is invalid, would fail the next if
-        if (apps[i] != THROTTLE_ERROR_VALUE) {
-            float diff = apps[i] - apps[(i + 1) % THROTTLE_ID_COUNT];
-            if (diff < 0.0F) {
-                diff *= -1.0F;
-            }
-            if (diff <= THROTTLE_MAX_PERCENTAGE_DEVIATION) {
-                last_valid_apps_pair_index = i;
-                ++valid_apps_pair_count;
-            }
-        }
-    }
-
-    // values are implausible only if there are less than 2 working sensors or if there is no working pair of sensors that has less than 10% difference as per T 11.8.9 and T 11.9
-    //     - If there are three valid pairs, every value is correct on its own and can be included in the result
-    //     - If there are two or one valid pair, it means that we can choose whichever pair
-    //     - If zero valid pairs, you must return that values have become implausible
     float result = THROTTLE_ERROR_VALUE;
-    if (valid_apps_pair_count == THROTTLE_ID_COUNT) {
-        result = (apps[THROTTLE_ID_APPS_1] + apps[THROTTLE_ID_APPS_2]) / (float)THROTTLE_ID_COUNT;
-        result = prv_throttle_remove_deadzone(result);
-    } else if (valid_apps_pair_count > 0) {
-        result = (apps[last_valid_apps_pair_index] + apps[(last_valid_apps_pair_index + 1) % THROTTLE_ID_COUNT]) / (float)THROTTLE_MIN_NUMBER_VALID_APPS;
-        result = prv_throttle_remove_deadzone(result);
+
+    if (apps[THROTTLE_ID_APPS_1] != THROTTLE_ERROR_VALUE && apps[THROTTLE_ID_APPS_2] != THROTTLE_ERROR_VALUE) {
+        float diff = apps[THROTTLE_ID_APPS_1] - apps[THROTTLE_ID_APPS_2];
+        if (diff < 0.0F) {
+            diff *= -1.0F;
+        }
+        if (diff <= THROTTLE_MAX_PERCENTAGE_DEVIATION) { // The pair is valid
+            result = (apps[THROTTLE_ID_APPS_1] + apps[THROTTLE_ID_APPS_2]) / (float)THROTTLE_ID_COUNT;
+            result = prv_throttle_remove_deadzone(result);
+        } else {
+            result = THROTTLE_ERROR_VALUE;
+        }
     }
     return result;
 }
