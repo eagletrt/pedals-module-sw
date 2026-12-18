@@ -94,9 +94,6 @@ void throttle_api_routine_task(uint8_t task_id) {
 
     throttle_handler.update_hook();
 
-    constexpr float throttle_max_percentage = 1.0F;
-    constexpr float throttle_min_percentage = 0.0F;
-
     // if status is THROTTLE_STATUS_IMPLAUSIBILITY_ERROR you can't recover from the error, leave the throttle state as it is
     if (throttle_handler.status == THROTTLE_STATUS_IMPLAUSIBILITY_ERROR || throttle_handler.status == THROTTLE_STATUS_CALLBACK_ERROR) {
         return;
