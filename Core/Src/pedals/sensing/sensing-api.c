@@ -43,8 +43,8 @@ float sensing_api_get_raw_voltage(enum SensingChannel channel) {
 }
 
 void sensing_api_update_apps(void) {
-    float apps1_voltage = prv_sensing_api_normalize(SENSING_CHANNEL_APPS_1);
-    float apps2_voltage = prv_sensing_api_normalize(SENSING_CHANNEL_APPS_2);
+    float apps1_voltage = sensing_api_get_raw_voltage(SENSING_CHANNEL_APPS_1);
+    float apps2_voltage = sensing_api_get_raw_voltage(SENSING_CHANNEL_APPS_2);
 
     throttle_api_set_apps_voltages(apps1_voltage, apps2_voltage);
     throttle_api_update_pedal_values(
