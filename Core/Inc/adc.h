@@ -51,15 +51,15 @@ void adc_init(void);
  * \brief  reads the adc raw value
  * \param  reading value index to be extracted from adc buffer
  * \return uint16_t the value at the \p reading index of the adc buffer
- * */
-uint16_t adc_read_raw(enum SensingChannel reading);
+ */
+uint16_t adc_read_raw(enum SensingChannel channel);
 
 /*!
  * \brief  gets the name of the reading sensor as a string
  * \param  reading sensor to read the voltage
  * \return float voltage corresponding to \p reading
  */
-float adc_read_voltage(enum SensingChannel reading);
+float adc_read_voltage(enum SensingChannel channel);
 
 /* USER CODE END Prototypes */
 

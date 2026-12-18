@@ -238,18 +238,18 @@ void adc_init(void) {
     HAL_ADC_Start_DMA(&hadc1, (uint32_t *)adc_buffer, SENSING_CHANNELS_COUNT);
 }
 
-uint16_t adc_read_raw(enum SensingChannel reading) {
-    if (reading >= SENSING_CHANNELS_COUNT) {
+uint16_t adc_read_raw(enum SensingChannel channel) {
+    if (channel >= SENSING_CHANNELS_COUNT) {
         return 0;
     }
-    return adc_values[reading];
+    return adc_values[channel];
 }
 
-float adc_read_voltage(enum SensingChannel reading) {
-    if (reading >= SENSING_CHANNELS_COUNT) {
+float adc_read_voltage(enum SensingChannel channel) {
+    if (channel >= SENSING_CHANNELS_COUNT) {
         return 0;
     }
-    return adc_voltages[reading];
+    return adc_voltages[channel];
 }
 
 void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc) {
