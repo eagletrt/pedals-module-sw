@@ -11,8 +11,7 @@ EAGLETRT_STATIC struct SensingHandler sensing_handler;
 
 EAGLETRT_STATIC_INLINE float prv_sensing_api_normalize(enum SensingChannel channel) {
     return (sensing_handler.voltages[channel] - sensing_handler.lower_limit[channel]) *
-           (1 /
-            (sensing_handler.higher_limit[channel] - sensing_handler.lower_limit[channel]));
+           (1 / (sensing_handler.higher_limit[channel] - sensing_handler.lower_limit[channel]));
 }
 
 enum SensingReturnCode sensing_api_init() {
@@ -20,43 +19,39 @@ enum SensingReturnCode sensing_api_init() {
     //TODO: read calibration data from flash if valid (when the calibration
     //      module will be implemented)
 
-    sensing_handler = (struct SensingHandler){
-        .higher_limit = {
-                         [SENSING_CHANNEL_APPS_1] = sensing_default_apps1_limit_higher,
-                         [SENSING_CHANNEL_APPS_2] = sensing_default_apps2_limit_higher,
-                         [SENSING_CHANNEL_BPPS] = sensing_default_bpps_limit_higher,
-                         [SENSING_CHANNEL_BSPS_REAR] = sensing_default_bsps_limit_higher,
-                         [SENSING_CHANNEL_BSPS_FRONT] = sensing_default_bsps_limit_higher,
-                         },
-        .lower_limit = {
-                         [SENSING_CHANNEL_APPS_1] = sensing_default_apps1_limit_lower,
-                         [SENSING_CHANNEL_APPS_2] = sensing_default_apps2_limit_lower,
-                         [SENSING_CHANNEL_BPPS] = sensing_default_bpps_limit_lower,
-                         [SENSING_CHANNEL_BSPS_REAR] = sensing_default_bsps_limit_lower,
-                         [SENSING_CHANNEL_BSPS_FRONT] = sensing_default_bsps_limit_lower,
-                         },
-    };
+    sensing_handler = sensing_handler_default;
 
     return SENSING_RC_OK;
 }
 
 enum SensingReturnCode sensing_api_set_raw_voltages(const float new_voltages[SENSING_CHANNELS_COUNT]) {
-    memcpy(sensing_handler.voltages, new_voltages, SENSING_CHANNELS_COUNT);
+    if (new_voltages != nullptr) {
+        return SENSING_RC_NULL_POINTER;
+    }
+
+    memcpy(sensing_handler.voltages, new_voltages, sizeof(sensing_handler.voltages));
 
     return SENSING_RC_OK;
 }
 
 float sensing_api_get_raw_voltage(enum SensingChannel channel) {
+    if (channel >= SENSING_CHANNELS_COUNT) {
+        return 0.0F;
+    }
+
     return sensing_handler.voltages[channel];
 }
 
 void sensing_api_update_apps(void) {
-    float apps1 = EAGLETRT_API_CLAMP(
-        prv_sensing_api_normalize(SENSING_CHANNEL_APPS_1), 0.0F, 1.0F);
-    float apps2 = EAGLETRT_API_CLAMP(
-        prv_sensing_api_normalize(SENSING_CHANNEL_APPS_2), 0.0F, 1.0F);
+    float apps1_voltage = prv_sensing_api_normalize(SENSING_CHANNEL_APPS_1);
+    float apps2_voltage = prv_sensing_api_normalize(SENSING_CHANNEL_APPS_2);
 
-    throttle_api_update_pedal_values(apps1, apps2);
+    throttle_api_set_apps_voltages(apps1_voltage, apps2_voltage);
+    throttle_api_update_pedal_values(
+        EAGLETRT_API_CLAMP(
+            apps1_voltage, 0.0F, 1.0F),
+        EAGLETRT_API_CLAMP(
+            apps2_voltage, 0.0F, 1.0F));
 }
 
 //TODO: unsborrare the brake module

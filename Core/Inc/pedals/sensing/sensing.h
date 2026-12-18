@@ -4,23 +4,9 @@
 #include <stdint.h>
 #include <stddef.h>
 
-constexpr float sensing_default_apps1_limit_higher = 5.0F;
-constexpr float sensing_default_apps1_limit_lower = 3.47F;
-
-constexpr float sensing_default_apps2_limit_higher = 3.0F;
-constexpr float sensing_default_apps2_limit_lower = 1.36F;
-
-constexpr float sensing_default_apps3_limit_higher = 0.0F;
-constexpr float sensing_default_apps3_limit_lower = 0.0F;
-
-constexpr float sensing_default_bpps_limit_higher = 3.7F;
-constexpr float sensing_default_bpps_limit_lower = 2.6F;
-
-constexpr float sensing_default_bsps_limit_higher = 4.5F;
-constexpr float sensing_default_bsps_limit_lower = 0.5F;
-
 enum SensingReturnCode : uint8_t {
     SENSING_RC_OK = 0,
+    SENSING_RC_NULL_POINTER,
     SENSING_RC_ERROR,
 };
 
@@ -40,6 +26,23 @@ struct SensingHandler {
     float higher_limit[SENSING_CHANNELS_COUNT];
     float lower_limit[SENSING_CHANNELS_COUNT];
     float voltages[SENSING_CHANNELS_COUNT];
+};
+
+constexpr struct SensingHandler sensing_handler_default = {
+    .higher_limit = {
+                     [SENSING_CHANNEL_APPS_1] = 5.0F,
+                     [SENSING_CHANNEL_APPS_2] = 3.0F,
+                     [SENSING_CHANNEL_BPPS] = 3.7F,
+                     [SENSING_CHANNEL_BSPS_REAR] = 4.5F,
+                     [SENSING_CHANNEL_BSPS_FRONT] = 4.5F,
+                     },
+    .lower_limit = {
+                     [SENSING_CHANNEL_APPS_1] = 3.47F,
+                     [SENSING_CHANNEL_APPS_2] = 1.36F,
+                     [SENSING_CHANNEL_BPPS] = 2.6F,
+                     [SENSING_CHANNEL_BSPS_REAR] = 0.5F,
+                     [SENSING_CHANNEL_BSPS_FRONT] = 0.5F,
+                     },
 };
 
 #endif // SENSING_H
