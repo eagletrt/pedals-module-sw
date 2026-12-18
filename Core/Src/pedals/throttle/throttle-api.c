@@ -33,7 +33,7 @@ float prv_throttle_calculate_next_value(const float apps[THROTTLE_ID_COUNT]) {
     return result;
 }
 
-void prv_throttle_calculate_next_state(float new_value) {
+void prv_throttle_calculate_next_state(const float new_value) {
     // regardless of the current state, if the flag is found activated you must set to IMPLAUSIBLE_ERROR and notify the user
     if (throttle_handler.is_implausibility_timeout) {
         throttle_handler.status = THROTTLE_STATUS_IMPLAUSIBILITY_ERROR;
@@ -102,17 +102,7 @@ void throttle_api_routine_task(uint8_t task_id) {
         return;
     }
 
-    float apps[THROTTLE_ID_COUNT];
-
-    for (enum ThrottleId i = THROTTLE_ID_APPS_1; i < THROTTLE_ID_COUNT; i++) {
-        apps[i] = throttle_handler.apps_travel_percentages[i];
-
-        // THIS MUST BE REMOVED ONCE THE FORWARD AND BACK STOPS ARE FIXED, FOR NOW IT'S A TEMPORARY FIX TO AVOID THE THROTTLE TO GO INTO IMPLAUSIBILITY ERROR
-        apps[i] = EAGLETRT_API_CLAMP(apps[i], throttle_min_percentage, throttle_max_percentage);
-        apps[i] = ((apps[i] > throttle_max_percentage) || (apps[i] < throttle_min_percentage)) ? THROTTLE_ERROR_VALUE : apps[i];
-    }
-
-    float next_val = prv_throttle_calculate_next_value(apps);
+    float next_val = prv_throttle_calculate_next_value(throttle_handler.apps_travel_percentages);
 
     prv_throttle_calculate_next_state(next_val);
 }
