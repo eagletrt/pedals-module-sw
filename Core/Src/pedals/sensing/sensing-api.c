@@ -49,9 +49,9 @@ void sensing_api_update_apps(void) {
     throttle_api_set_apps_voltages(apps1_voltage, apps2_voltage);
     throttle_api_update_pedal_values(
         EAGLETRT_API_CLAMP(
-            apps1_voltage, 0.0F, 1.0F),
+            prv_sensing_api_normalize(SENSING_CHANNEL_APPS_1), 0.0F, 1.0F),
         EAGLETRT_API_CLAMP(
-            apps2_voltage, 0.0F, 1.0F));
+            prv_sensing_api_normalize(SENSING_CHANNEL_APPS_2), 0.0F, 1.0F));
 }
 
 //TODO: unsborrare the brake module
