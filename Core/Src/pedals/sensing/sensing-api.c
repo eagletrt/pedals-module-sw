@@ -25,7 +25,7 @@ enum SensingReturnCode sensing_api_init() {
 }
 
 enum SensingReturnCode sensing_api_set_raw_voltages(const float new_voltages[SENSING_CHANNELS_COUNT]) {
-    if (new_voltages != nullptr) {
+    if (new_voltages == nullptr) {
         return SENSING_RC_NULL_POINTER;
     }
 
