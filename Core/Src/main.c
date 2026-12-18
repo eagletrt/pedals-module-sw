@@ -22,6 +22,7 @@
 #include "dma.h"
 #include "eagletrt-fsm-api.h"
 #include "fdcan.h"
+#include "sensing-api.h"
 #include "tim.h"
 #include "usart.h"
 #include "gpio.h"
@@ -160,9 +161,9 @@ int main(void) {
                    .cs_enter = __disable_irq,
                    .cs_exit = __enable_irq,
                    },
-        .throttle_update_hook = adc_update_apps,
-        .brake_update_hook = adc_update_brake,
-        .bots_update_hook = adc_update_bots,
+        .throttle_update_hook = sensing_api_update_apps,
+        .brake_update_hook = sensing_api_update_brake,
+        .bots_update_hook = sensing_api_update_bots,
         .get_tick = HAL_GetTick,
         .reboot = HAL_NVIC_SystemReset,
     };

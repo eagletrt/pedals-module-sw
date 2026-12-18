@@ -30,6 +30,8 @@ extern "C" {
 
 /* USER CODE BEGIN Includes */
 
+#include "sensing.h"
+
 /* USER CODE END Includes */
 
 extern ADC_HandleTypeDef hadc1;
@@ -62,21 +64,21 @@ void adc_init(void);
  * \param  reading value index to be extracted from adc buffer
  * \return uint16_t the value at the \p reading index of the adc buffer
  * */
-uint16_t adc_read_raw(enum AdcReading reading);
+uint16_t adc_read_raw(enum SensingChannel reading);
 
 /*!
  * \brief  gets the name of the reading sensor as a string
  * \param  reading sensor to get the name
  * \return char* string corresponding to \p reading
  */
-char *adc_get_reading_name(enum AdcReading reading);
+char *adc_get_reading_name(enum SensingChannel reading);
 
 /*!
  * \brief  gets the name of the reading sensor as a string
  * \param  reading sensor to read the voltage
  * \return float voltage corresponding to \p reading
  */
-float adc_read_voltage(enum AdcReading reading);
+float adc_read_voltage(enum SensingChannel reading);
 
 /*! \brief update the apps throttle values */
 void adc_update_apps(void);

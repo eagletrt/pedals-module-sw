@@ -1,36 +1,23 @@
-#ifndef ADC_CONVERSION_H
-#define ADC_CONVERSION_H
+#ifndef ADC_CONVERSIONERSION_H
+#define ADC_CONVERSIONERSION_H
 
-#define ADC_CONV_12BIT_TO_VOLT (3.3f / 4095.0f)
-#define ADC_CONV_COMMON_DIVIDER (18.0f / (11.8f + 18.0f))
-#define ADC_CONV_BOTS_DIVIDER (47.0f / (330.0f + 47.0f))
-#define ADC_CONV_BSPS_FRONT_CALIBRATION (1.005f)
-#define ADC_CONV_BSPS_REAR_CALIBRATION (1.006f)
-#define ADC_CONV_BSPS_MAX_BAR (100.0f)
-#define ADC_CONV_BSPS_MIN_BAR (0.0f)
+#include <stdint.h>
 
-#define ADC_CONV_APPS1_HIGHER_LIMIT (5.0f)
-#define ADC_CONV_APPS1_LOWER_LIMIT (3.47f)
-#define ADC_CONV_APPS2_HIGHER_LIMIT (3.0f)
-#define ADC_CONV_APPS2_LOWER_LIMIT (1.36f)
-#define ADC_CONV_APPS3_HIGHER_LIMIT (0.0f)
-#define ADC_CONV_APPS3_LOWER_LIMIT (0.0f)
-#define ADC_CONV_BPPS_HIGHER_LIMIT (3.7f)
-#define ADC_CONV_BPPS_LOWER_LIMIT (2.6f)
-#define ADC_CONV_BSPS_HIGHER_LIMIT (4.5f)
-#define ADC_CONV_BSPS_LOWER_LIMIT (0.5f)
+constexpr float adc_conversion_12bit_to_volt = 3.3F / 4095.0F;
+constexpr float adc_conversion_common_divider = 18.0F / (11.8F + 18.0F);
+constexpr float adc_conversion_bots_divider = 47.0F / (330.0F + 47.0F);
+constexpr float adc_conversion_bsps_front_calibration = 1.005F;
+constexpr float adc_conversion_bsps_rear_calibration = 1.006F;
+constexpr float adc_conversion_bsps_max_bar = 100.0F;
+constexpr float adc_conversion_bsps_min_bar = 0.0F;
 
-#define ADC_CONV_SENSE_5V_RAW2VOLT(raw) ((raw) * (ADC_CONV_12BIT_TO_VOLT / ADC_CONV_COMMON_DIVIDER))
-#define ADC_CONV_BSPS_FRONT_RAW2VOLT(raw) ((raw) * (ADC_CONV_12BIT_TO_VOLT / ADC_CONV_COMMON_DIVIDER * ADC_CONV_BSPS_FRONT_CALIBRATION))
-#define ADC_CONV_BSPS_REAR_RAW2VOLT(raw) ((raw) * (ADC_CONV_12BIT_TO_VOLT / ADC_CONV_COMMON_DIVIDER * ADC_CONV_BSPS_REAR_CALIBRATION))
-#define ADC_CONV_BOTS_RAW2VOLT(raw) ((raw) * (ADC_CONV_12BIT_TO_VOLT / ADC_CONV_BOTS_DIVIDER))
-#define ADC_CONV_BPPS_RAW2VOLT(raw) ((raw) * (ADC_CONV_12BIT_TO_VOLT / ADC_CONV_COMMON_DIVIDER))
-#define ADC_CONV_APPS_1_RAW2VOLT(raw) ((raw) * (ADC_CONV_12BIT_TO_VOLT / ADC_CONV_COMMON_DIVIDER))
-#define ADC_CONV_APPS_2_RAW2VOLT(raw) ((raw) * (ADC_CONV_12BIT_TO_VOLT / ADC_CONV_COMMON_DIVIDER))
-#define ADC_CONV_APPS_3_RAW2VOLT(raw) ((raw) * (ADC_CONV_12BIT_TO_VOLT / ADC_CONV_COMMON_DIVIDER))
+#define ADC_CONVERSION_SENSE_5V_RAW_TO_VOLT(raw) ((raw) * (adc_conversion_12bit_to_volt / adc_conversion_common_divider))
+#define ADC_CONVERSION_BSPS_FRONT_RAW_TO_VOLT(raw) ((raw) * (adc_conversion_12bit_to_volt / adc_conversion_common_divider * adc_conversion_bsps_front_calibration))
+#define ADC_CONVERSION_BSPS_REAR_RAW_TO_VOLT(raw) ((raw) * (adc_conversion_12bit_to_volt / adc_conversion_common_divider * adc_conversion_bsps_rear_calibration))
+#define ADC_CONVERSION_BOTS_RAW_TO_VOLT(raw) ((raw) * (adc_conversion_12bit_to_volt / adc_conversion_bots_divider))
+#define ADC_CONVERSION_BPPS_RAW_TO_VOLT(raw) ((raw) * (adc_conversion_12bit_to_volt / adc_conversion_common_divider))
+#define ADC_CONVERSION_APPS_1_RAW_TO_VOLT(raw) ((raw) * (adc_conversion_12bit_to_volt / adc_conversion_common_divider))
+#define ADC_CONVERSION_APPS_2_RAW_TO_VOLT(raw) ((raw) * (adc_conversion_12bit_to_volt / adc_conversion_common_divider))
+#define ADC_CONVERSION_APPS_3_RAW_TO_VOLT(raw) ((raw) * (adc_conversion_12bit_to_volt / adc_conversion_common_divider))
 
-#define ADC_CONV_APPS1_NORMALIZE(voltage) (((voltage) - ADC_CONV_APPS1_LOWER_LIMIT) * (1 / (ADC_CONV_APPS1_HIGHER_LIMIT - ADC_CONV_APPS1_LOWER_LIMIT)))
-#define ADC_CONV_APPS2_NORMALIZE(voltage) (((voltage) - ADC_CONV_APPS2_LOWER_LIMIT) * (1 / (ADC_CONV_APPS2_HIGHER_LIMIT - ADC_CONV_APPS2_LOWER_LIMIT)))
-#define ADC_CONV_APPS3_NORMALIZE(voltage) (((voltage) - ADC_CONV_APPS3_LOWER_LIMIT) * (1 / (ADC_CONV_APPS3_HIGHER_LIMIT - ADC_CONV_APPS3_LOWER_LIMIT)))
-#define ADC_CONV_BPPS_NORMALIZE(voltage) (((voltage) - ADC_CONV_BPPS_LOWER_LIMIT) * (1 / (ADC_CONV_BPPS_HIGHER_LIMIT - ADC_CONV_BPPS_LOWER_LIMIT)))
-#endif // ADC_CONVERSION_H
+#endif // ADC_CONVERSIONERSION_H

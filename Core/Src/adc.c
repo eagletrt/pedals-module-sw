@@ -22,18 +22,14 @@
 
 /* USER CODE BEGIN 0 */
 
-#include <string.h>
-#include "brake-api.h"
-#include "eagletrt-api.h"
-#include "throttle-api.h"
-#include "bots-api.h"
 #include "adc_conversion.h"
+#include "sensing-api.h"
 
-constexpr int ADC_BUFFER_SIZE = 8U;
+#include <string.h>
 
-uint16_t adc_buffer[ADC_BUFFER_SIZE];
-uint16_t adc_values[ADC_BUFFER_SIZE];
-float adc_voltages[ADC_BUFFER_SIZE];
+uint16_t adc_buffer[SENSING_CHANNELS_COUNT];
+uint16_t adc_values[SENSING_CHANNELS_COUNT];
+float adc_voltages[SENSING_CHANNELS_COUNT];
 
 /* USER CODE END 0 */
 
@@ -239,41 +235,18 @@ void HAL_ADC_MspDeInit(ADC_HandleTypeDef *adcHandle) {
 
 void adc_init(void) {
     HAL_ADCEx_Calibration_Start(&hadc1);
-    HAL_ADC_Start_DMA(&hadc1, (uint32_t *)adc_buffer, ADC_BUFFER_SIZE);
+    HAL_ADC_Start_DMA(&hadc1, (uint32_t *)adc_buffer, SENSING_CHANNELS_COUNT);
 }
 
-char *adc_get_reading_name(enum AdcReading reading) {
-    switch (reading) {
-        case ADC_READING_SENSE_5V:
-            return "SENSE_5V";
-        case ADC_READING_BSPS_FRONT:
-            return "BSPS_FRONT";
-        case ADC_READING_BSPS_REAR:
-            return "BSPS_REAR";
-        case ADC_READING_BOTS:
-            return "BOTS";
-        case ADC_READING_BPPS:
-            return "BPPS";
-        case ADC_READING_APPS_3:
-            return "APPS_3";
-        case ADC_READING_APPS_2:
-            return "APPS_2";
-        case ADC_READING_APPS_1:
-            return "APPS_1";
-        default:
-            return "UNKNOWN";
-    }
-}
-
-uint16_t adc_read_raw(enum AdcReading reading) {
-    if (reading >= ADC_READING_COUNT) {
+uint16_t adc_read_raw(enum SensingChannel reading) {
+    if (reading >= SENSING_CHANNELS_COUNT) {
         return 0;
     }
     return adc_values[reading];
 }
 
-float adc_read_voltage(enum AdcReading reading) {
-    if (reading >= ADC_READING_COUNT) {
+float adc_read_voltage(enum SensingChannel reading) {
+    if (reading >= SENSING_CHANNELS_COUNT) {
         return 0;
     }
     return adc_voltages[reading];
@@ -285,40 +258,15 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc) {
     }
     memcpy(adc_values, adc_buffer, sizeof(adc_values));
 
-    //// as for now, we haven't tested apps3, bots and sense5v
-    adc_voltages[ADC_READING_SENSE_5V] = ADC_CONV_SENSE_5V_RAW2VOLT(adc_values[ADC_READING_SENSE_5V]);
-    adc_voltages[ADC_READING_APPS_1] = ADC_CONV_APPS_1_RAW2VOLT(adc_values[ADC_READING_APPS_1]);
-    adc_voltages[ADC_READING_APPS_2] = ADC_CONV_APPS_2_RAW2VOLT(adc_values[ADC_READING_APPS_2]);
-    adc_voltages[ADC_READING_APPS_3] = ADC_CONV_APPS_3_RAW2VOLT(adc_values[ADC_READING_APPS_3]);
-    adc_voltages[ADC_READING_BPPS] = ADC_CONV_BPPS_RAW2VOLT(adc_values[ADC_READING_BPPS]);
-    adc_voltages[ADC_READING_BSPS_FRONT] = ADC_CONV_BSPS_FRONT_RAW2VOLT(adc_values[ADC_READING_BSPS_FRONT]);
-    adc_voltages[ADC_READING_BSPS_REAR] = ADC_CONV_BSPS_REAR_RAW2VOLT(adc_values[ADC_READING_BSPS_REAR]);
-    adc_voltages[ADC_READING_BOTS] = ADC_CONV_BOTS_RAW2VOLT(adc_values[ADC_READING_BOTS]);
-}
+    adc_voltages[SENSING_CHANNEL_SENSE_5V] = ADC_CONVERSION_SENSE_5V_RAW_TO_VOLT(adc_values[SENSING_CHANNEL_SENSE_5V]);
+    adc_voltages[SENSING_CHANNEL_APPS_1] = ADC_CONVERSION_APPS_1_RAW_TO_VOLT(adc_values[SENSING_CHANNEL_APPS_1]);
+    adc_voltages[SENSING_CHANNEL_APPS_2] = ADC_CONVERSION_APPS_2_RAW_TO_VOLT(adc_values[SENSING_CHANNEL_APPS_2]);
+    adc_voltages[SENSING_CHANNEL_BPPS] = ADC_CONVERSION_BPPS_RAW_TO_VOLT(adc_values[SENSING_CHANNEL_BPPS]);
+    adc_voltages[SENSING_CHANNEL_BSPS_FRONT] = ADC_CONVERSION_BSPS_FRONT_RAW_TO_VOLT(adc_values[SENSING_CHANNEL_BSPS_FRONT]);
+    adc_voltages[SENSING_CHANNEL_BSPS_REAR] = ADC_CONVERSION_BSPS_REAR_RAW_TO_VOLT(adc_values[SENSING_CHANNEL_BSPS_REAR]);
+    adc_voltages[SENSING_CHANNEL_BOTS] = ADC_CONVERSION_BOTS_RAW_TO_VOLT(adc_values[SENSING_CHANNEL_BOTS]);
 
-void adc_update_apps(void) {
-    throttle_api_set_apps_voltages(
-        adc_voltages[ADC_READING_APPS_1],
-        adc_voltages[ADC_READING_APPS_2]);
-    throttle_api_update_pedal_values(
-        ADC_CONV_APPS1_NORMALIZE(adc_voltages[ADC_READING_APPS_1]),
-        ADC_CONV_APPS2_NORMALIZE(adc_voltages[ADC_READING_APPS_2]));
-}
-
-void adc_update_brake(void) {
-    brake_api_set_pressure_voltages(
-        adc_voltages[ADC_READING_BSPS_FRONT],
-        adc_voltages[ADC_READING_BSPS_REAR]);
-    brake_api_set_front_pressure(
-        eagletrt_api_mapf(
-            adc_voltages[ADC_READING_BSPS_FRONT], 0.5, 4.5, 0.0, 100.0));
-    brake_api_set_rear_pressure(
-        eagletrt_api_mapf(
-            adc_voltages[ADC_READING_BSPS_REAR], 0.5, 4.5, 0.0, 100.0));
-}
-
-void adc_update_bots(void) {
-    bots_api_set_voltage(adc_voltages[ADC_READING_BOTS]);
+    sensing_api_set_raw_voltages(adc_voltages);
 }
 
 /* USER CODE END 1 */
