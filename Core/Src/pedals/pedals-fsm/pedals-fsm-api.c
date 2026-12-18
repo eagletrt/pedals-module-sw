@@ -216,7 +216,7 @@ enum FSMReturnCode pedals_fsm_api_transition_to(enum FSMStateID state_id) {
     if (pedals_fsm_handler.requested_state == FSM_STATE_ERROR && state_id != FSM_STATE_ERROR) {
         return FSM_RC_INVALID_TRANSITION;
     }
-    return fsm_api_transition_to(&pedals_fsm_handler, FSM_STATE_ERROR);
+    return fsm_api_transition_to(&pedals_fsm_handler, state_id);
 }
 
 enum FSMStateID pedals_fsm_api_get_state(void) {
