@@ -38,18 +38,6 @@ extern ADC_HandleTypeDef hadc1;
 
 /* USER CODE BEGIN Private defines */
 
-enum AdcReading {
-    ADC_READING_SENSE_5V = 0,
-    ADC_READING_BSPS_FRONT,
-    ADC_READING_BSPS_REAR,
-    ADC_READING_BOTS,
-    ADC_READING_BPPS,
-    ADC_READING_APPS_3,
-    ADC_READING_APPS_2,
-    ADC_READING_APPS_1,
-    ADC_READING_COUNT
-};
-
 /* USER CODE END Private defines */
 
 void MX_ADC1_Init(void);
@@ -68,26 +56,10 @@ uint16_t adc_read_raw(enum SensingChannel reading);
 
 /*!
  * \brief  gets the name of the reading sensor as a string
- * \param  reading sensor to get the name
- * \return char* string corresponding to \p reading
- */
-char *adc_get_reading_name(enum SensingChannel reading);
-
-/*!
- * \brief  gets the name of the reading sensor as a string
  * \param  reading sensor to read the voltage
  * \return float voltage corresponding to \p reading
  */
 float adc_read_voltage(enum SensingChannel reading);
-
-/*! \brief update the apps throttle values */
-void adc_update_apps(void);
-
-/*! \brief update the brakes values */
-void adc_update_brake(void);
-
-/*! \brief update the bots values */
-void adc_update_bots(void);
 
 /* USER CODE END Prototypes */
 
