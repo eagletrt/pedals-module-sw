@@ -1,3 +1,9 @@
+/*!
+ * \file    sensing-api.c
+ * \authors Matteo Grande [mattwexx2929@gmail.com]
+ * \brief   Implementations of the api functions of the sensing module
+ */
+
 #include "sensing-api.h"
 
 #include "throttle-api.h"
@@ -9,6 +15,11 @@
 
 EAGLETRT_STATIC struct SensingHandler sensing_handler;
 
+/*!
+ * \brief  Normalize the selected \p channel
+ * \param  channel Channel to normalize
+ * \return The normalize voltage of the \p channel
+ */
 EAGLETRT_STATIC_INLINE float prv_sensing_api_normalize(enum SensingChannel channel) {
     return (sensing_handler.voltages[channel] - sensing_handler.lower_limit[channel]) *
            (1 / (sensing_handler.higher_limit[channel] - sensing_handler.lower_limit[channel]));
