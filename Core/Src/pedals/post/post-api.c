@@ -1,6 +1,7 @@
 #include "post-api.h"
 #include "bots-api.h"
 #include "brake-api.h"
+#include "sensing-api.h"
 #include "throttle-api.h"
 #include "can-communications-api.h"
 #include "bootloader-api.h"
@@ -12,6 +13,10 @@ enum PostReturnCode post_api_init(struct PostInit *init) {
     }
 
     if (bootloader_api_init(init->reboot) != BOOTLOADER_RC_OK) {
+        return POST_RC_ERROR;
+    }
+
+    if (sensing_api_init() != SENSING_RC_OK) {
         return POST_RC_ERROR;
     }
 
