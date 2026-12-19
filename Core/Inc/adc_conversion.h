@@ -1,5 +1,5 @@
-#ifndef ADC_CONVERSIONERSION_H
-#define ADC_CONVERSIONERSION_H
+#ifndef ADC_CONVERSION_H
+#define ADC_CONVERSION_H
 
 #include <stdint.h>
 
@@ -12,4 +12,4 @@ constexpr float adc_conversion_bsps_min_bar = 0.0F;
 #define ADC_CONVERSION_RAW_TO_VOLT(raw) ((raw) * (adc_conversion_12bit_to_volt / adc_conversion_common_divider))
 #define ADC_CONVERSION_BOTS_RAW_TO_VOLT(raw) ((raw) * (adc_conversion_12bit_to_volt / adc_conversion_bots_divider))
 
-#endif // ADC_CONVERSIONERSION_H
+#endif // ADC_CONVERSION_H
