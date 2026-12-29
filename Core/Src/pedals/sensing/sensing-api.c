@@ -54,15 +54,17 @@ float sensing_api_get_raw_voltage(enum SensingChannel channel) {
 }
 
 void sensing_api_update_apps(void) {
-    float apps1_voltage = sensing_api_get_raw_voltage(SENSING_CHANNEL_APPS_1);
-    float apps2_voltage = sensing_api_get_raw_voltage(SENSING_CHANNEL_APPS_2);
+    float apps_voltage[THROTTLE_ID_COUNT] = {
+        sensing_api_get_raw_voltage(SENSING_CHANNEL_APPS_1),
+        sensing_api_get_raw_voltage(SENSING_CHANNEL_APPS_2),
+    };
+    float apps_values[THROTTLE_ID_COUNT] = {
+        EAGLETRT_API_CLAMP(prv_sensing_api_normalize(SENSING_CHANNEL_APPS_1), 0.0F, 1.0F),
+        EAGLETRT_API_CLAMP(prv_sensing_api_normalize(SENSING_CHANNEL_APPS_2), 0.0F, 1.0F),
+    };
 
-    throttle_api_set_apps_voltages(apps1_voltage, apps2_voltage);
-    throttle_api_update_pedal_values(
-        EAGLETRT_API_CLAMP(
-            prv_sensing_api_normalize(SENSING_CHANNEL_APPS_1), 0.0F, 1.0F),
-        EAGLETRT_API_CLAMP(
-            prv_sensing_api_normalize(SENSING_CHANNEL_APPS_2), 0.0F, 1.0F));
+    throttle_api_set_apps_voltages(apps_voltage);
+    throttle_api_update_pedal_values(apps_values);
 }
 
 //TODO: rehaul the brake module
