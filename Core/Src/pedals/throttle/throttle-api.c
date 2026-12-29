@@ -18,6 +18,9 @@ float prv_throttle_remove_deadzone(float percentage) {
 float prv_throttle_calculate_next_value(const float apps[THROTTLE_ID_COUNT]) {
     float result = THROTTLE_ERROR_VALUE;
 
+    // check if it's in range [0,1] as per T 11.9.2
+    // We just need to care if the current sensors if invalid because only the difference between invalids would throw off the next check
+    // Any other check, even if next sensor is invalid, would fail the next if
     if (apps[THROTTLE_ID_APPS_1] != THROTTLE_ERROR_VALUE && apps[THROTTLE_ID_APPS_2] != THROTTLE_ERROR_VALUE) {
         float diff = apps[THROTTLE_ID_APPS_1] - apps[THROTTLE_ID_APPS_2];
         if (diff < 0.0F) {
@@ -27,6 +30,11 @@ float prv_throttle_calculate_next_value(const float apps[THROTTLE_ID_COUNT]) {
             result = (apps[THROTTLE_ID_APPS_1] + apps[THROTTLE_ID_APPS_2]) / (float)THROTTLE_ID_COUNT;
             result = prv_throttle_remove_deadzone(result);
         } else {
+            // values are implausible only if there are less than 2 working sensors (the third sensor is currently not used)
+            // or if there is no working pair of sensors that has less than 10% difference as per T 11.8.9 and T 11.9
+            //     - If there are three valid pairs, every value is correct on its own and can be included in the result (cant happen now)
+            //     - If there are two or one valid pair, it means that we can choose whichever pair (we have only one pair)
+            //     - If zero valid pairs, you must return that values have become implausible
             result = THROTTLE_ERROR_VALUE;
         }
     }

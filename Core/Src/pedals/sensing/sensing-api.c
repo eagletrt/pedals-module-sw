@@ -65,7 +65,7 @@ void sensing_api_update_apps(void) {
             prv_sensing_api_normalize(SENSING_CHANNEL_APPS_2), 0.0F, 1.0F));
 }
 
-//TODO: unsborrare the brake module
+//TODO: rehaul the brake module
 void sensing_api_update_brake(void) {
     brake_api_set_pressure_voltages(
         sensing_api_get_raw_voltage(SENSING_CHANNEL_BSPS_FRONT),
