@@ -20,10 +20,9 @@ enum ThrottleReturnCode throttle_api_init(
 /*!
  * \brief Function to call when ADC completed its conversions. It saves values into the throttle
  *
- * \param apps1 Percentage of pedal travel read from APPS1, must be in range [0,1] or -1 if the original sensor read an out of bound value
- * \param apps2 Percentage of pedal travel read from APPS2, must be in range [0,1] or -1 if the original sensor read an out of bound value
+ * \param apps Percentages of pedal travel read from APPS1 and APPS2, must be in range [0,1] or -1 if the original sensor read an out of bound value
  */
-void throttle_api_update_pedal_values(float apps1, float apps2);
+void throttle_api_update_pedal_values(const float apps[THROTTLE_ID_COUNT]);
 
 /*!
  * \brief Updates the combined throttle pedal travel percentage and its status as a consequence
@@ -59,7 +58,7 @@ void throttle_api_implausibility_timeout_trigger(void);
 void throttle_api_send_status_task(uint8_t task_id);
 
 /*! \brief Store the raw APPS sensor voltages [V] */
-void throttle_api_set_apps_voltages(float apps1, float apps2);
+void throttle_api_set_apps_voltages(const float apps[THROTTLE_ID_COUNT]);
 
 /*! \brief Send raw APPS and brake pressure sensor voltages (PedalsThrottleVoltages) on CAN */
 void throttle_api_send_voltages_task(uint8_t task_id);

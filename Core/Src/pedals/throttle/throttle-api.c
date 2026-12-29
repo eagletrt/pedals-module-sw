@@ -92,9 +92,9 @@ enum ThrottleReturnCode throttle_api_init(
     return THROTTLE_RC_OK;
 }
 
-void throttle_api_update_pedal_values(float apps1, float apps2) {
-    throttle_handler.apps_travel_percentages[0] = apps1;
-    throttle_handler.apps_travel_percentages[1] = apps2;
+void throttle_api_update_pedal_values(const float apps[THROTTLE_ID_COUNT]) {
+    throttle_handler.apps_travel_percentages[THROTTLE_ID_APPS_1] = apps[THROTTLE_ID_APPS_1];
+    throttle_handler.apps_travel_percentages[THROTTLE_ID_APPS_2] = apps[THROTTLE_ID_APPS_2];
 }
 
 void throttle_api_routine_task(uint8_t task_id) {
@@ -153,9 +153,9 @@ void throttle_api_send_status_task(uint8_t task_id) {
     can_communications_api_add_to_tx_buffer(&frame);
 }
 
-void throttle_api_set_apps_voltages(float apps1, float apps2) {
-    throttle_handler.apps_voltages[THROTTLE_ID_APPS_1] = apps1;
-    throttle_handler.apps_voltages[THROTTLE_ID_APPS_2] = apps2;
+void throttle_api_set_apps_voltages(const float apps[THROTTLE_ID_COUNT]) {
+    throttle_handler.apps_voltages[THROTTLE_ID_APPS_1] = apps[THROTTLE_ID_APPS_1];
+    throttle_handler.apps_voltages[THROTTLE_ID_APPS_2] = apps[THROTTLE_ID_APPS_2];
 }
 
 void throttle_api_send_voltages_task(uint8_t task_id) {
