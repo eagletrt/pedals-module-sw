@@ -74,15 +74,15 @@ void sensing_api_update_brake(void) {
     brake_api_set_front_pressure(
         eagletrt_api_mapf(
             sensing_api_get_raw_voltage(SENSING_CHANNEL_BSPS_FRONT),
-            0.5F,
-            4.5F,
+            sensing_bsps_lower_limit,
+            sensing_bsps_higher_limit,
             0.0F,
             100.0F));
     brake_api_set_rear_pressure(
         eagletrt_api_mapf(
             sensing_api_get_raw_voltage(SENSING_CHANNEL_BSPS_REAR),
-            0.5F,
-            4.5F,
+            sensing_bsps_lower_limit,
+            sensing_bsps_higher_limit,
             0.0F,
             100.0F));
 }

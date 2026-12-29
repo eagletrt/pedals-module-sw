@@ -10,6 +10,11 @@
 #include <stdint.h>
 #include <stddef.h>
 
+/*! \brief upper bsps limit as specified in the data sheet */
+constexpr float sensing_bsps_higher_limit = 4.5F;
+/*! \brief lower bsps limit as specified in the data sheet */
+constexpr float sensing_bsps_lower_limit = 0.5F;
+
 /*! \brief Return codes for the module */
 enum SensingReturnCode : uint8_t {
     SENSING_RC_OK = 0,       /*!< Function encountered no errors */
@@ -43,15 +48,15 @@ constexpr struct SensingHandler sensing_handler_default = {
                      [SENSING_CHANNEL_APPS_1] = 5.0F,
                      [SENSING_CHANNEL_APPS_2] = 3.0F,
                      [SENSING_CHANNEL_BPPS] = 3.7F,
-                     [SENSING_CHANNEL_BSPS_REAR] = 4.5F,
-                     [SENSING_CHANNEL_BSPS_FRONT] = 4.5F,
+                     [SENSING_CHANNEL_BSPS_REAR] = sensing_bsps_higher_limit,
+                     [SENSING_CHANNEL_BSPS_FRONT] = sensing_bsps_higher_limit,
                      },
     .lower_limit = {
                      [SENSING_CHANNEL_APPS_1] = 3.47F,
                      [SENSING_CHANNEL_APPS_2] = 1.36F,
                      [SENSING_CHANNEL_BPPS] = 2.6F,
-                     [SENSING_CHANNEL_BSPS_REAR] = 0.5F,
-                     [SENSING_CHANNEL_BSPS_FRONT] = 0.5F,
+                     [SENSING_CHANNEL_BSPS_REAR] = sensing_bsps_lower_limit,
+                     [SENSING_CHANNEL_BSPS_FRONT] = sensing_bsps_lower_limit,
                      },
 };
 
