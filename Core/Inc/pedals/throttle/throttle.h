@@ -19,7 +19,7 @@ enum ThrottleStatus {
     THROTTLE_STATUS_OK,                         /*!< Operations as normal*/
     THROTTLE_STATUS_IMPLAUSIBILITY_RECOVERABLE, /*!< Implausbility detected but it lasted less than 100ms, can be reverted to OK*/
     THROTTLE_STATUS_IMPLAUSIBILITY_ERROR,       /*!< Implausbility detected and it exceeded 100ms, cannot be reverted to OK*/
-    THROTTLE_STATUS_CALLBACK_ERROR              /*!< Calls to the timer failed, you can't ensure you aren't implausible*/
+    THROTTLE_STATUS_CALLBACK_ERROR,             /*!< Calls to the timer failed, you can't ensure you aren't implausible*/
 };
 
 /*! \brief return code for throttle operations, different from throttle status */
@@ -34,7 +34,6 @@ enum ThrottleReturnCode {
 enum ThrottleId {
     THROTTLE_ID_APPS_1, /*!< First apps*/
     THROTTLE_ID_APPS_2, /*!< Second apps*/
-    THROTTLE_ID_APPS_3, /*!< Third apps*/
     THROTTLE_ID_COUNT,  /*!< Number of APPS present*/
 };
 
